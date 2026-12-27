@@ -212,8 +212,8 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
         <button type="button" class="ghost-btn" id="btn-setup-back" aria-label="back">›</button>
       </div>
       <div class="hrow">
-        <h1 data-t="setupTitle">حط 3 فخاخ</h1>
-        <div class="pill count-pill"><span id="trap-count">0</span><span class="lab">/ 3</span></div>
+        <h1 id="setup-title">حط 3 فخاخ</h1>
+        <div class="pill count-pill"><span id="trap-count">0</span><span class="lab" id="trap-total">/ 3</span></div>
       </div>
       <p class="sub" data-t="setupSub">خبّيهم فالمتاهة. صاحبك غادي يدوز من هنا.</p>
     </div>
@@ -313,12 +313,12 @@ var I18N = {
   ar: {
     dir: 'rtl', name: 'العربية', code: 'ع',
     title: 'فخ صاحبك',
-    tagline: 'حط 3 فخاخ فالمتاهة، صيفط الرابط لصاحبك، وتفرج فيه كيطيح.',
+    tagline: 'حط فخاخ فالمتاهة، صيفط الرابط لصاحبك، وتفرج فيه كيطيح.',
     start: 'ابدا الفخ',
     fine: 'بلا تحميل · بلا حساب · كولشي فالرابط',
-    setupTitle: 'حط 3 فخاخ',
+    setupTitle: 'حط {n} فخاخ',
     setupSub: 'خبّيهم فالمتاهة. صاحبك غادي يدوز من هنا.',
-    setupHint: 'حط فخ فكل طريق: 3 طرق و3 فخاخ. ولا صيفط وخلي اللعبة توزعهم.',
+    setupHint: 'حط فخ فكل طريق: {n} طرق و{n} فخاخ. ولا صيفط وخلي اللعبة توزعهم.',
     setupHintLeft: 'باقي {n} طرق بلا فخ. ولا صيفط وخلي اللعبة تكملهم.',
     setupReady: 'التحدي واجد. صيفطو لصاحبك.',
     trapsFilled: 'اللعبة وزعات الفخاخ اللي باقية.',
@@ -375,12 +375,12 @@ var I18N = {
   en: {
     dir: 'ltr', name: 'English', code: 'EN',
     title: 'Trap Your Friend',
-    tagline: 'Hide 3 traps in the maze, send the link to a friend, and watch him fall.',
+    tagline: 'Hide traps in the maze, send the link to a friend, and watch him fall.',
     start: 'Start trapping',
     fine: 'No download · No account · Everything in the link',
-    setupTitle: 'Hide 3 traps',
+    setupTitle: 'Hide {n} traps',
     setupSub: 'Hide them in the maze. Your friend walks right through here.',
-    setupHint: 'One trap per corridor: 3 corridors, 3 traps. Or send it and let the game place them.',
+    setupHint: 'One trap per corridor: {n} corridors, {n} traps. Or send it and let the game place them.',
     setupHintLeft: '{n} corridors left. Or send it and let the game fill them in.',
     setupReady: 'The challenge is ready. Send it to your friend.',
     trapsFilled: 'The game spread the traps you left.',
@@ -437,12 +437,12 @@ var I18N = {
   fr: {
     dir: 'ltr', name: 'Français', code: 'FR',
     title: 'Piège ton ami',
-    tagline: 'Cache 3 pièges dans le labyrinthe, envoie le lien à un ami et regarde-le tomber.',
+    tagline: 'Cache des pièges dans le labyrinthe, envoie le lien à un ami et regarde-le tomber.',
     start: 'Commencer',
     fine: 'Sans téléchargement · Sans compte · Tout dans le lien',
-    setupTitle: 'Cache 3 pièges',
+    setupTitle: 'Cache {n} pièges',
     setupSub: 'Cache-les dans le labyrinthe. Ton ami va passer par ici.',
-    setupHint: 'Un piège par couloir : 3 couloirs, 3 pièges. Ou envoie et laisse le jeu les poser.',
+    setupHint: 'Un piège par couloir : {n} couloirs, {n} pièges. Ou envoie et laisse le jeu les poser.',
     setupHintLeft: 'Encore {n} couloirs. Ou envoie et laisse le jeu les compléter.',
     setupReady: 'Le défi est prêt. Envoie-le à ton ami.',
     trapsFilled: 'Le jeu a réparti les pièges restants.',
@@ -499,12 +499,12 @@ var I18N = {
   es: {
     dir: 'ltr', name: 'Español', code: 'ES',
     title: 'Atrapa a tu amigo',
-    tagline: 'Esconde 3 trampas en el laberinto, manda el enlace a un amigo y míralo caer.',
+    tagline: 'Esconde trampas en el laberinto, manda el enlace a un amigo y míralo caer.',
     start: 'Empezar',
     fine: 'Sin descargas · Sin cuenta · Todo en el enlace',
-    setupTitle: 'Esconde 3 trampas',
+    setupTitle: 'Pon {n} trampas',
     setupSub: 'Escóndelas en el laberinto. Tu amigo va a pasar por aquí.',
-    setupHint: 'Una trampa por pasillo: 3 pasillos, 3 trampas. O envía y deja que el juego las ponga.',
+    setupHint: 'Una trampa por pasillo: {n} pasillos, {n} trampas. O envía y deja que el juego las ponga.',
     setupHintLeft: 'Quedan {n} pasillos. O envía y deja que el juego las complete.',
     setupReady: 'El reto está listo. Mándaselo a tu amigo.',
     trapsFilled: 'El juego repartió las trampas que faltaban.',
@@ -583,24 +583,48 @@ function secText(n) {
 
   /* ============ maze data ============ */
   var W = 6, H = 8, N = W * H;
-  /* walls bitmask: 1=N 2=E 4=S 8=W. Layouts are data: add an entry here and it ships.
-     't' is the default board: exactly three routes from the start to the flag, plus
-     dead-end stubs, so the friend always has a real choice and 3 traps can never
-     close the board. The other ids are kept for later; the setter starts on 't'. */
+  /* walls bitmask: 1=N 2=E 4=S 8=W. Every layout carries its own grid, start, flag and
+     corridors, so a board can grow without touching the engine. 'corridors' are the ways
+     through: a trap may sit on exactly one corridor, and every corridor gets one trap,
+     so a board has as many traps as it has corridors. 'n' is the default board. */
   var MAZES = [
-    { id: 't', walls: [9,5,5,5,3,11,10,9,1,1,0,6,10,10,10,10,8,3,10,10,14,10,14,10,10,8,3,10,9,2,10,14,10,10,10,10,10,9,6,14,10,10,12,4,5,5,6,14] },
-    { id: 'a', walls: [9,5,3,13,1,3,10,13,4,1,6,10,12,3,9,0,5,6,9,6,8,0,1,3,12,1,0,6,10,14,9,6,12,3,8,3,10,9,3,10,14,10,12,6,12,4,5,6] },
-    { id: 'b', walls: [9,5,3,9,1,7,12,3,12,6,12,3,9,2,9,5,3,10,8,6,10,9,4,6,8,5,6,8,1,3,10,9,1,6,10,10,8,6,12,3,12,2,12,5,5,4,5,6] },
-    { id: 'c', walls: [9,3,9,3,9,3,8,4,6,10,12,2,12,5,3,8,5,2,9,1,6,12,5,2,8,6,9,5,5,6,12,3,8,5,5,3,9,6,12,5,7,10,12,5,5,5,5,6] },
-    { id: 'd', walls: [9,1,1,5,5,7,8,6,12,1,5,3,10,9,3,12,3,10,12,6,12,3,12,2,11,9,3,10,9,6,10,10,12,6,12,3,10,10,9,3,9,2,12,4,6,12,4,6] }
+    {
+      id: 'n', w: 9, h: 13, start: 8, end: 108,
+      walls: [9,1,1,1,1,1,1,1,3,10,14,10,14,10,10,10,14,10,12,3,10,9,6,10,10,9,6,9,6,10,8,3,14,10,8,3,10,9,6,10,10,9,6,10,10,10,12,3,14,10,8,3,14,10,12,3,10,9,6,10,10,9,6,9,6,10,8,3,14,10,8,3,10,9,6,10,10,9,6,10,10,10,8,3,10,10,8,3,10,10,10,10,10,10,10,10,10,10,10,10,14,10,14,10,14,10,14,10,12,5,4,5,4,5,4,5,6],
+      corridors: [
+        [9,18,19,28,27,36,45,54,55,64,63,72,81,90,99],
+        [11,20,29,38,37,46,47,56,65,74,73,82,83,92,101],
+        [13,22,21,30,31,40,49,58,57,66,67,76,85,94,103],
+        [15,24,33,42,41,50,51,60,69,78,77,86,87,96,105],
+        [17,26,25,34,35,44,53,62,61,70,71,80,89,98,107]
+      ]
+    },
+    {
+      id: 't', w: 6, h: 8, start: 5, end: 42,
+      walls: [9,5,5,5,3,11,10,9,1,1,0,6,10,10,10,10,8,3,10,10,14,10,14,10,10,8,3,10,9,2,10,14,10,10,10,10,10,9,6,14,10,10,12,4,5,5,6,14],
+      corridors: [
+        [5,11,10,4,3,2,1,0,6,12,18,24,30,36,42],
+        [5,11,10,16,17,23,29,28,34,40,46,45,44,43,42],
+        [5,11,10,9,8,7,13,19,25,26,32,38,37,43,42]
+      ]
+    },
+    { id: 'a', w: 6, h: 8, start: 5, end: 42, walls: [9,5,3,13,1,3,10,13,4,1,6,10,12,3,9,0,5,6,9,6,8,0,1,3,12,1,0,6,10,14,9,6,12,3,8,3,10,9,3,10,14,10,12,6,12,4,5,6] },
+    { id: 'b', w: 6, h: 8, start: 5, end: 42, walls: [9,5,3,9,1,7,12,3,12,6,12,3,9,2,9,5,3,10,8,6,10,9,4,6,8,5,6,8,1,3,10,9,1,6,10,10,8,6,12,3,12,2,12,5,5,4,5,6] },
+    { id: 'c', w: 6, h: 8, start: 5, end: 42, walls: [9,3,9,3,9,3,8,4,6,10,12,2,12,5,3,8,5,2,9,1,6,12,5,2,8,6,9,5,5,6,12,3,8,5,5,3,9,6,12,5,7,10,12,5,5,5,5,6] },
+    { id: 'd', w: 6, h: 8, start: 5, end: 42, walls: [9,1,1,5,5,7,8,6,12,1,5,3,10,9,3,12,3,10,12,6,12,3,12,2,11,9,3,10,9,6,10,10,12,6,12,3,10,10,9,3,9,2,12,4,6,12,4,6] }
   ];
   var LEGACY_MAZE_ID = 'a';   /* links shared before layouts existed have no m= */
-  var MZ = MAZES[0], WALLS = MZ.walls;
+  var MZ = MAZES[0], WALLS = MZ.walls, START = MZ.start, END = MZ.end;
+  W = MZ.w; H = MZ.h; N = W * H;   /* the default board is not 6x8: take its grid */
+  var TRAP_MAX = 3, TIME = 30, LIVES = 3;
   function setMaze(id) {
     var i, found = null;
     for (i = 0; i < MAZES.length; i++) if (MAZES[i].id === id) { found = MAZES[i]; break; }
     if (!found) found = MAZES[0];
     MZ = found; WALLS = found.walls;
+    W = found.w; H = found.h; N = W * H; START = found.start; END = found.end;
+    routesCache = { id: '', list: null };
+    TRAP_MAX = Math.min(5, corridorList().length || 3);
   }
   function mazeIdFromHash(v) {
     if (!v) return LEGACY_MAZE_ID;
@@ -609,7 +633,6 @@ function secText(n) {
   }
   function startMazeId() { return MAZES[0].id; }
   function randomMazeId() { return MAZES[Math.floor(Math.random() * MAZES.length)].id; }
-  var START = 5, END = 42, TRAP_MAX = 3, TIME = 30, LIVES = 3;
   var DIRS = [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]];
   var MOVE_CHARS = 'urdl';
 
@@ -776,6 +799,7 @@ function secText(n) {
     if (this.mazeId === id) return;
     setMaze(id);
     this.mazeId = id;
+    this.svg.setAttribute('viewBox', '0 0 ' + (W * 100) + ' ' + (H * 100));
     this.svg.innerHTML = this.markup();
     this.token = q('.token', this.svg);
     this.trapsLayer = q('.traps', this.svg);
@@ -999,6 +1023,7 @@ function secText(n) {
     var p = new URLSearchParams(h);
     var lang = p.get('l') || '';
     var maze = mazeIdFromHash(p.get('m') || '');
+    setMaze(maze);   /* trap payloads are validated against this board's grid */
     if (p.has('p')) {
       var traps = parseTraps(p.get('p'));
       if (!traps) return { mode: 'home', bad: true, lang: lang };
@@ -1080,12 +1105,16 @@ function secText(n) {
   function paintSetup() {
     var n = setup.traps.length;
     q('#trap-count').textContent = n;
+    var total = q('#trap-total');
+    if (total) total.textContent = '/ ' + TRAP_MAX;
+    var title = q('#setup-title');
+    if (title) title.textContent = fmt(T('setupTitle'), { n: TRAP_MAX });
     var btn = q('#btn-share');
     btn.disabled = false;   /* sending always works: the game fills what you leave */
-    q('#setup-hint').textContent = n >= TRAP_MAX ? T('setupReady') : (n === 0 ? T('setupHint') : fmt(T('setupHintLeft'), { n: TRAP_MAX - n }));
+    q('#setup-hint').textContent = n >= TRAP_MAX ? T('setupReady') : (n === 0 ? fmt(T('setupHint'), { n: TRAP_MAX }) : fmt(T('setupHintLeft'), { n: TRAP_MAX - n }));
   }
   /* every simple route from the start to the flag, cached per layout.
-     "corridor" in the placement rules below means one of these routes. */
+     Only used as a fallback for layouts that do not declare their corridors. */
   var routesCache = { id: '', list: null };
   function allRoutes() {
     if (routesCache.id === MZ.id && routesCache.list) return routesCache.list;
@@ -1104,9 +1133,14 @@ function secText(n) {
     routesCache = { id: MZ.id, list: out };
     return out;
   }
-  /* routes a cell belongs to. 0 = dead end, >1 = a cell shared by corridors */
+  /* the corridors of the current layout: declared in the data, or worked out from the walls */
+  function corridorList() {
+    if (MZ.corridors && MZ.corridors.length) return MZ.corridors;
+    return allRoutes();
+  }
+  /* corridors a cell belongs to. 0 = dead end, >1 = a cell shared by corridors */
   function cellRoutes(c) {
-    var rs = allRoutes(), out = [];
+    var rs = corridorList(), out = [];
     for (var i = 0; i < rs.length; i++) if (rs[i].indexOf(c) >= 0) out.push(i);
     return out;
   }
@@ -1116,7 +1150,7 @@ function secText(n) {
   }
   /* the cells that belong to one corridor only: those are the ones a trap may sit on */
   function corridorCells(routeIndex) {
-    var rs = allRoutes(), out = [], i, c;
+    var rs = corridorList(), out = [], i, c;
     for (i = 1; i < rs[routeIndex].length - 1; i++) {
       c = rs[routeIndex][i];
       if (c === START || c === END) continue;
@@ -1126,7 +1160,7 @@ function secText(n) {
   }
   /* the game's own placement: exactly one trap on every corridor */
   function randomTrapSet() {
-    var rs = allRoutes(), out = [], i;
+    var rs = corridorList(), out = [], i;
     for (i = 0; i < rs.length && out.length < TRAP_MAX; i++) {
       var pool = corridorCells(i);
       if (!pool.length) continue;
@@ -1138,7 +1172,7 @@ function secText(n) {
   function topUpTraps() {
     if (setup.traps.length >= TRAP_MAX) return 0;
     var added = 0, i, c;
-    var rs = allRoutes();
+    var rs = corridorList();
     var taken = {};
     for (i = 0; i < setup.traps.length; i++) {
       var hit = cellRoutes(setup.traps[i]);
@@ -1425,9 +1459,9 @@ function secText(n) {
 
   /* read-only introspection used by the test harness and by post-deploy checks */
   window.FAKH = {
-    maze: function () { return { id: MZ.id, walls: WALLS.slice() }; },
+    maze: function () { return { id: MZ.id, walls: WALLS.slice(), w: W, h: H, start: START, end: END, corridors: corridorList().map(function (c) { return c.slice(); }) }; },
     mazeIds: function () { return MAZES.map(function (m) { return m.id; }); },
-    start: START, end: END,
+    start: START, end: END, w: W, h: H, trapMax: function () { return TRAP_MAX; },
     traps: function () { return setup.traps.slice(); }
   };
 })();
