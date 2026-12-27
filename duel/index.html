@@ -1206,7 +1206,7 @@ function secText(n) {
   }
 
   /* ============ duel (strategy v0.1) ============ */
-  var DUEL_BUDGET = 6, DUEL_POWER_COINS = 3, DUEL_WIN = 2;
+  var DUEL_BUDGET = 4, DUEL_POWER_COINS = 3, DUEL_WIN = 2;   /* traps stay armed all round, so the trapper covers 4 of 5 ways */
   var TRAP_TYPES = [
     { id: 'basic', cost: 1, key: 'trapBasic', icon: 'bomb' },
     { id: 'slow', cost: 2, key: 'trapSlow', icon: 'clock' },
@@ -1235,9 +1235,9 @@ function secText(n) {
   function freshDuel(ai) { return { r: 1, w: [0, 0], t: [], ty: [], e: Math.floor(Math.random() * 3), ph: 'set', p: -1, a: ai ? 1 : 0 }; }
 
   /* the cheapest way through, counting every unspent trap as one attempt */
-  function routeCost(from, to, traps) {
-    var cost = {}, i;
-    for (i = 0; i < (traps || []).length; i++) cost[traps[i]] = 1;
+  function routeCost(from, to, blocked) {
+    var wall = {}, i;
+    for (i = 0; i < (blocked || []).length; i++) wall[blocked[i]] = 1;
     var dist = {}, prev = {}, done = {}, order = [[0, from]];
     dist[from] = 0;
     while (order.length) {
@@ -1248,7 +1248,9 @@ function secText(n) {
       if (cur === to) break;
       for (var d = 0; d < 4; d++) {
         if (!canMove(cur, d)) continue;
-        var n = nb(cur, d), w = cost[n] || 0, nd = dist[cur] + w;
+        var n = nb(cur, d);
+        if (wall[n] && n !== to) continue;
+        var nd = dist[cur] + 1;
         if (dist[n] === undefined || nd < dist[n]) { dist[n] = nd; prev[n] = cur; order.push([nd, n]); }
       }
     }
@@ -1297,6 +1299,7 @@ function secText(n) {
   function aiRunStart() {
     setMaze('n'); setEntry(D.e);
     D_SHIELD = false;
+    D.aiKnown = [];
     D.runner = 'ai';
     resetPlay(D.t);
     q('#duel-score').hidden = false;
@@ -1313,7 +1316,7 @@ function secText(n) {
     if (!D || !D.ai || D.ph !== 'run' || D.runner !== 'ai') return;
     if (P.locked) { AI.timer = setTimeout(aiStep, 400); return; }
     if (P.over) return;
-    var path = routeCost(P.pos, END, []);   /* it does not know where the traps are, same as you */
+    var path = routeCost(P.pos, END, D.aiKnown || []);   /* it cannot see them, but it remembers the ones it hit */
     if (!path || !path.length) return;
     var next = path[0];
     if (Math.random() < 0.12) {                    /* it wanders sometimes, so it is beatable */
@@ -1770,7 +1773,7 @@ function secText(n) {
   function fall(cell) {
     P.locked = true; pauseClock();
     P.falls.push({ moves: P.moves.slice(), trap: cell, elapsed: Math.round(TIME - P.time), attempt: P.falls.length + 1 });
-    P.spent[cell] = true;
+    if (!(D && D.ph === 'run')) P.spent[cell] = true;   /* in a duel the trap stays armed all round */
     P.lives--; paintLives();
     sfx.fall(P.traps.indexOf(cell) + 1); vibrate([0, 30, 50, 90]);
     playBoard.setTokenVisible(false);
@@ -1780,6 +1783,7 @@ function secText(n) {
     if (D && D.ph === 'run') {
       var ti = D.t.indexOf(cell);
       var ty = TRAP_TYPES[ti >= 0 ? (D.ty[ti] || 0) : 0];
+      if (D.runner === 'ai') { D.aiKnown = (D.aiKnown || []).concat([cell]); }
       if (D_SHIELD) { D_SHIELD = false; P.lives++; paintLives(); toast(T('shieldUsed'), 1200); }
       else if (ty.id === 'slow') { P.endAt -= 5000; toast(T('slowHit'), 1300); }
       else if (ty.id === 'blind') { blindBoard(); toast(T('blindHit'), 1300); }
