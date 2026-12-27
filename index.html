@@ -43,7 +43,9 @@ body::before{
 #app{position:relative;z-index:1;height:100%}
 .screen{
   position:fixed;inset:0;display:none;flex-direction:column;
-  padding:calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));
+  /* the extra bottom band is the reserved corner for the ad slot: it is always
+     there, so an ad appearing never moves the maze or the buttons. */
+  padding:calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom) + var(--ad-band));
   max-width:520px;margin:0 auto;
 }
 .screen.on{display:flex}
@@ -171,8 +173,21 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
 .shake{animation:shake .4s}
 @keyframes shake{0%,100%{transform:translate(0,0)}15%{transform:translate(-9px,5px)}30%{transform:translate(8px,-6px)}45%{transform:translate(-7px,-4px)}60%{transform:translate(6px,4px)}80%{transform:translate(-3px,2px)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
+/* ---------- reserved ad slot ---------- */
+:root{--ad-band:56px}
+.ad-slot{
+  position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+  width:100px;height:50px;z-index:6;overflow:hidden;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px dashed rgba(200,255,61,.3);background:rgba(200,255,61,.045);
+  color:#c8ff3d;opacity:.72;font-size:10px;font-weight:800;letter-spacing:.12em;
+  pointer-events:none;
+}
+/* no ad = no box: the band above stays reserved, so nothing shifts */
+.ad-slot[hidden]{display:none}
+.ad-slot-inner{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+@media (prefers-reduced-motion:reduce){.ad-slot{transition:none}}
 </style>
-</head>
 <body>
 <div id="app">
 
@@ -278,6 +293,20 @@ svg.board.moved .pulse-ring{display:none}
 </style>
 <div id="flash"></div>
 
+<!-- ===================== AD SLOT =====================
+     Reserved corner, bottom-left. The screen padding already holds the band, so
+     an ad here never moves the maze, the buttons or the timer.
+     To go live: paste the network snippet inside #ad-slot-inner and drop the
+     placeholder span. To switch ads off again: add the hidden attribute to
+     #ad-slot; the box collapses to nothing and the band stays reserved.
+     Keep the creative at 100x50 max. No scripts are loaded until you add them. -->
+<aside id="ad-slot" class="ad-slot" aria-label="advertisement">
+  <div id="ad-slot-inner" class="ad-slot-inner">
+    <!-- AD CODE GOES HERE (inside #ad-slot-inner) -->
+    <span class="ad-ph" data-t="adLabel">إعلان</span>
+  </div>
+</aside>
+
 <script>
 /* all player-facing text. add a language = add a block here. */
 var I18N = {
@@ -328,6 +357,7 @@ var I18N = {
     sendWa: 'صيفط فواتساب',
     copy: 'نسخ الرابط',
     copied: 'تنسخ ✓',
+    adLabel: 'إعلان',
     copyFail: 'ما قدرناش',
     tryIt: 'جرب التحدي',
     linkLabel: 'الرابط',
@@ -384,6 +414,7 @@ var I18N = {
     sendWa: 'Send on WhatsApp',
     copy: 'Copy link',
     copied: 'Copied ✓',
+    adLabel: 'Ad',
     copyFail: 'Copy failed',
     tryIt: 'Try the challenge',
     linkLabel: 'Link',
@@ -440,6 +471,7 @@ var I18N = {
     sendWa: 'Envoyer sur WhatsApp',
     copy: 'Copier le lien',
     copied: 'Copié ✓',
+    adLabel: 'Annonce',
     copyFail: 'Échec',
     tryIt: 'Tester le défi',
     linkLabel: 'Lien',
@@ -496,6 +528,7 @@ var I18N = {
     sendWa: 'Enviar por WhatsApp',
     copy: 'Copiar enlace',
     copied: 'Copiado ✓',
+    adLabel: 'Anuncio',
     copyFail: 'Falló',
     tryIt: 'Probar el reto',
     linkLabel: 'Enlace',
@@ -530,8 +563,26 @@ function secText(n) {
 
   /* ============ maze data ============ */
   var W = 6, H = 8, N = W * H;
-  /* walls bitmask: 1=N 2=E 4=S 8=W  (braided 6x8 maze, seed 93) */
-  var WALLS = [9,5,3,13,1,3,10,13,4,1,6,10,12,3,9,0,5,6,9,6,8,0,1,3,12,1,0,6,10,14,9,6,12,3,8,3,10,9,3,10,14,10,12,6,12,4,5,6];
+  /* walls bitmask: 1=N 2=E 4=S 8=W. Layouts are data: add an entry here and it ships.
+     Every layout is braided (loops, not one corridor) so 3 traps can never wall off the flag. */
+  var MAZES = [
+    { id: 'a', walls: [9,5,3,13,1,3,10,13,4,1,6,10,12,3,9,0,5,6,9,6,8,0,1,3,12,1,0,6,10,14,9,6,12,3,8,3,10,9,3,10,14,10,12,6,12,4,5,6] },
+    { id: 'b', walls: [9,5,3,9,1,7,12,3,12,6,12,3,9,2,9,5,3,10,8,6,10,9,4,6,8,5,6,8,1,3,10,9,1,6,10,10,8,6,12,3,12,2,12,5,5,4,5,6] },
+    { id: 'c', walls: [9,3,9,3,9,3,8,4,6,10,12,2,12,5,3,8,5,2,9,1,6,12,5,2,8,6,9,5,5,6,12,3,8,5,5,3,9,6,12,5,7,10,12,5,5,5,5,6] },
+    { id: 'd', walls: [9,1,1,5,5,7,8,6,12,1,5,3,10,9,3,12,3,10,12,6,12,3,12,2,11,9,3,10,9,6,10,10,12,6,12,3,10,10,9,3,9,2,12,4,6,12,4,6] }
+  ];
+  var MZ = MAZES[0], WALLS = MZ.walls;
+  function setMaze(id) {
+    var i, found = null;
+    for (i = 0; i < MAZES.length; i++) if (MAZES[i].id === id) { found = MAZES[i]; break; }
+    if (!found) found = MAZES[0];
+    MZ = found; WALLS = found.walls;
+  }
+  function mazeIdFromHash(v) {
+    for (var i = 0; i < MAZES.length; i++) if (MAZES[i].id === v) return v;
+    return MAZES[0].id;
+  }
+  function randomMazeId() { return MAZES[Math.floor(Math.random() * MAZES.length)].id; }
   var START = 5, END = 42, TRAP_MAX = 3, TIME = 30, LIVES = 3;
   var DIRS = [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]];
   var MOVE_CHARS = 'urdl';
@@ -648,7 +699,7 @@ function secText(n) {
   var boardUid = 0;
   function Board(svg) {
     var u = 'u' + (++boardUid);
-    this.svg = svg; this.u = u;
+    this.svg = svg; this.u = u; this.mazeId = MZ.id;
     svg.setAttribute('viewBox', '0 0 ' + (W * 100) + ' ' + (H * 100));
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     svg.classList.add('board');
@@ -694,6 +745,18 @@ function secText(n) {
       '<circle cx="-11" cy="-6" r="9.5" fill="#f8ffe8"/><circle cx="11" cy="-6" r="9.5" fill="#f8ffe8"/>' +
       '<circle class="e1" cx="-10" cy="-5" r="4.6" fill="#101018"/><circle class="e2" cx="12" cy="-5" r="4.6" fill="#101018"/>' +
       '<path d="M-8 12 Q0 20 8 12" stroke="#101018" stroke-width="4" fill="none" stroke-linecap="round"/></g>';
+  };
+  Board.prototype.setMaze = function (id) {
+    if (this.mazeId === id) return;
+    setMaze(id);
+    this.mazeId = id;
+    this.svg.innerHTML = this.markup();
+    this.token = q('.token', this.svg);
+    this.trapsLayer = q('.traps', this.svg);
+    this.trail = q('.trail', this.svg);
+    this.fx = q('.fx', this.svg);
+    this.trailCells = [START];
+    this.setToken(START, false);
   };
   Board.prototype.setToken = function (cell, animate) {
     var t = this.token;
@@ -807,7 +870,10 @@ function secText(n) {
     acts.innerHTML = '';
     (o.actions || []).forEach(function (a) {
       var b;
-      if (a.href) { b = document.createElement('a'); b.href = a.href; b.target = '_blank'; b.rel = 'noopener'; }
+      if (a.href) {
+        b = document.createElement('a'); b.href = a.href;
+        if (a.sameTab) { b.rel = 'noopener'; } else { b.target = '_blank'; b.rel = 'noopener'; }
+      }
       else { b = document.createElement('button'); b.type = 'button'; }
       b.className = 'btn ' + (a.kind === 'primary' ? 'btn-primary' : a.kind === 'wa' ? 'btn-wa' : a.kind === 'ghost' ? 'btn-ghost' : 'btn-soft');
       b.textContent = a.label;
@@ -883,10 +949,10 @@ function secText(n) {
   /* ============ links ============ */
   function baseURL() { return location.origin + location.pathname; }
   function trapsStr(traps) { return traps.map(function (c) { return c.toString(36); }).join('-'); }
-  function linkPlay(traps) { return baseURL() + '#p=' + trapsStr(traps) + '&l=' + LANG; }
+  function linkPlay(traps) { return baseURL() + '#p=' + trapsStr(traps) + '&m=' + MZ.id + '&l=' + LANG; }
   function linkReplay(f, traps) {
     return baseURL() + '#r=' + f.moves.map(function (d) { return MOVE_CHARS.charAt(d); }).join('') +
-      '&p=' + trapsStr(traps) + '&x=' + f.trap.toString(36) + '&e=' + f.elapsed + '&n=' + f.attempt + '&l=' + LANG;
+      '&p=' + trapsStr(traps) + '&x=' + f.trap.toString(36) + '&e=' + f.elapsed + '&n=' + f.attempt + '&m=' + MZ.id + '&l=' + LANG;
   }
   function parseTraps(s) {
     if (!s) return null;
@@ -906,6 +972,7 @@ function secText(n) {
     if (!h) return { mode: 'home' };
     var p = new URLSearchParams(h);
     var lang = p.get('l') || '';
+    var maze = mazeIdFromHash(p.get('m') || '');
     if (p.has('p')) {
       var traps = parseTraps(p.get('p'));
       if (!traps) return { mode: 'home', bad: true, lang: lang };
@@ -913,14 +980,14 @@ function secText(n) {
         var trap = parseInt(p.get('x'), 36);
         if (isNaN(trap) || traps.indexOf(trap) < 0) return { mode: 'home', bad: true };
         return {
-          mode: 'replay', lang: lang, traps: traps, moves: p.get('r') || '', trap: trap,
+          mode: 'replay', lang: lang, maze: maze, traps: traps, moves: p.get('r') || '', trap: trap,
           elapsed: Math.max(0, parseInt(p.get('e'), 10) || 0),
           attempt: Math.max(1, parseInt(p.get('n'), 10) || 1)
         };
       }
-      return { mode: 'play', lang: lang, traps: traps };
+      return { mode: 'play', lang: lang, maze: maze, traps: traps };
     }
-    if (p.has('s')) return { mode: 'setup', lang: lang, traps: parseTraps(p.get('s')) || [] };
+    if (p.has('s')) return { mode: 'setup', lang: lang, maze: maze, traps: parseTraps(p.get('s')) || [] };
     return { mode: 'home', lang: lang };
   }
   function nav(hash) {
@@ -941,6 +1008,7 @@ function secText(n) {
         if (c >= 0 && canMove(START, di)) toggleTrap(c);
       });
     }
+    setupBoard.setMaze(MZ.id);
     setupBoard.clearFx();
     setupBoard.setTraps(setup.traps);
     paintSetup();
@@ -1005,7 +1073,7 @@ function secText(n) {
       actions: [
         { label: T('sendWa'), kind: 'wa', href: waHref(T('waChallenge') + '\n' + link) },
         { label: T('copy'), kind: 'ghost', onClick: function (e) { copyText(link, e.currentTarget); } },
-        { label: T('tryIt'), kind: 'soft', href: link }
+        { label: T('tryIt'), kind: 'soft', href: link, sameTab: true }
       ]
     });
   }
@@ -1023,6 +1091,7 @@ function secText(n) {
       playBoard = new Board(q('#svg-play'));
       attachInput(playBoard.svg, tapCell, tryMove);
     }
+    playBoard.setMaze(MZ.id);
     playBoard.clearFx();
     playBoard.setToken(START, false);
     playBoard.clearTrail();
@@ -1128,7 +1197,7 @@ function secText(n) {
       ico = 'burst'; title = T('trapsTitle');
       text = T('trapsText');
     }
-    var acts = [{ label: T('yourTurn'), kind: 'primary', onClick: function () { closeSheet(); nav('#s&l=' + LANG); } }];
+    var acts = [{ label: T('yourTurn'), kind: 'primary', onClick: function () { closeSheet(); nav('#s&m=' + randomMazeId() + '&l=' + LANG); } }];
     if (falls) acts.push({ label: T('sendFall'), kind: 'ghost', onClick: function () { closeSheet(); shareFall(P.falls[P.falls.length - 1]); } });
     acts.push({ label: T('retry'), kind: 'soft', onClick: function () { closeSheet(); resetPlay(P.traps); } });
     openSheet({ icon: ico, title: title, text: text, actions: acts });
@@ -1151,6 +1220,7 @@ function secText(n) {
   function startReplay(r) {
     clearTimeout(R.timer);
     if (!replayBoard) replayBoard = new Board(q('#svg-replay'));
+    replayBoard.setMaze(MZ.id);
     replayBoard.clearFx();
     replayBoard.setTokenVisible(true);
     replayBoard.setToken(START, false);
@@ -1193,7 +1263,7 @@ function secText(n) {
           icon: 'laugh', title: T('laughTitle'),
           text: fmt(T('laughText'), { secs: secText(r.elapsed) }),
           actions: [
-            { label: T('yourTurn'), kind: 'primary', onClick: function () { closeSheet(); nav('#s&l=' + LANG); } },
+            { label: T('yourTurn'), kind: 'primary', onClick: function () { closeSheet(); nav('#s&m=' + randomMazeId() + '&l=' + LANG); } },
             { label: T('replayAgain'), kind: 'ghost', onClick: function () { closeSheet(); startReplay(r); } }
           ]
         });
@@ -1211,6 +1281,7 @@ function secText(n) {
     try { localStorage.setItem('fakh.lang', LANG); } catch (e) {}
     applyLang();
     if (r.bad) { show('home'); toast(T('badLink')); return; }
+    setMaze(r.maze);
     if (r.mode === 'play') { resetPlay(r.traps); return; }
     if (r.mode === 'replay') { startReplay(r); return; }
     if (r.mode === 'setup') { startSetup(r.traps); return; }
@@ -1229,7 +1300,7 @@ function secText(n) {
     q('#mute-ic').innerHTML = icon('soundOn');
     q('#timer-ic').innerHTML = icon('clock');
     q('#replay-ic').innerHTML = icon('play');
-    q('#btn-start').addEventListener('click', function () { sfx.pop(); nav('#s&l=' + LANG); });
+    q('#btn-start').addEventListener('click', function () { sfx.pop(); nav('#s&m=' + randomMazeId() + '&l=' + LANG); });
     q('#btn-setup-back').addEventListener('click', function () { nav('#l=' + LANG); });
     q('#btn-clear').addEventListener('click', function () { setup.traps = []; setupBoard.setTraps([]); paintSetup(); sfx.bump(); });
     q('#btn-share').addEventListener('click', openChallengeShare);
@@ -1246,6 +1317,14 @@ function secText(n) {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  /* read-only introspection used by the test harness and by post-deploy checks */
+  window.FAKH = {
+    maze: function () { return { id: MZ.id, walls: WALLS.slice() }; },
+    mazeIds: function () { return MAZES.map(function (m) { return m.id; }); },
+    start: START, end: END,
+    traps: function () { return setup.traps.slice(); }
+  };
 })();
 
 </script>
