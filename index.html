@@ -195,7 +195,7 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
   <section id="scr-home" class="screen on">
     <div class="brand">
       <div class="logo" id="logo">فخ <em>صاحبك</em></div>
-      <p class="tagline" data-t="tagline">حط 3 فخاخ فالمتاهة، صيفط الرابط لصاحبك، وتفرج فيه كيطيح.</p>
+      <p class="tagline" data-t="tagline">حط فخاخ فالمتاهة، صيفط الرابط لصاحبك، وتفرج فيه كيطيح.</p>
     </div>
     <div class="hero"><svg id="svg-home" aria-hidden="true"></svg></div>
     <div class="home-foot">
@@ -212,13 +212,14 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
         <button type="button" class="ghost-btn" id="btn-setup-back" aria-label="back">›</button>
       </div>
       <div class="hrow">
-        <h1 id="setup-title">حط 3 فخاخ</h1>
-        <div class="pill count-pill"><span id="trap-count">0</span><span class="lab" id="trap-total">/ 3</span></div>
+        <h1 id="setup-title">حط الفخاخ</h1>
+        <div class="pill count-pill"><span id="trap-count">0</span><span class="lab" id="trap-total">/ </span></div>
       </div>
       <p class="sub" data-t="setupSub">خبّيهم فالمتاهة. صاحبك غادي يدوز من هنا.</p>
     </div>
     <div class="boardwrap"><svg id="svg-setup"></svg></div>
     <div class="foot">
+      <p class="hint entries-hint" id="setup-entries"></p>
       <p class="hint" id="setup-hint"></p>
       <div class="row">
         <button type="button" class="btn btn-ghost btn-sm" id="btn-clear" style="flex:0 0 100px" data-t="clear">مسح</button>
@@ -236,7 +237,7 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
     <div class="progress" id="progress"><i id="progress-bar"></i></div>
     <div class="head">
       <h1 style="font-size:24px;margin:10px 0 4px" data-t="playTitle">وصل للراية</h1>
-      <p class="sub" data-t="playSub">الفخاخ مخبية فالمتاهة. 3 محاولات و30 ثانية.</p>
+      <p class="sub" data-t="playSub">الفخاخ مخبية فالمتاهة.</p>
     </div>
     <div class="boardwrap"><svg id="svg-play"></svg></div>
     <div class="foot"><p class="hint" data-t="playHint">حرّك بإصبعك على البلاصة اللي حدّك. وصل للراية.</p></div>
@@ -300,10 +301,11 @@ svg.board.moved .pulse-ring{display:none}
      placeholder span. To switch ads off again: add the hidden attribute to
      #ad-slot; the box collapses to nothing and the band stays reserved.
      Keep the creative at 100x50 max. No scripts are loaded until you add them. -->
-<aside id="ad-slot" class="ad-slot" aria-label="advertisement">
+<aside id="ad-slot" class="ad-slot" aria-label="advertisement" hidden>
   <div id="ad-slot-inner" class="ad-slot-inner">
-    <!-- AD CODE GOES HERE (inside #ad-slot-inner) -->
-    <span class="ad-ph" data-t="adLabel">إعلان</span>
+    <!-- AD CODE GOES HERE (inside #ad-slot-inner). Nothing inside means the box stays
+         collapsed; putting anything in it shows the box, and the reserved band under
+         the screens keeps the maze, the buttons and the timer exactly where they are. -->
   </div>
 </aside>
 
@@ -318,6 +320,7 @@ var I18N = {
     fine: 'بلا تحميل · بلا حساب · كولشي فالرابط',
     setupTitle: 'حط {n} فخاخ',
     setupSub: 'خبّيهم فالمتاهة. صاحبك غادي يدوز من هنا.',
+    entriesHint: '{ways} مداخل فالرأس: يسار، وسط، يمين. صاحبك كيبدا من واحد منهم.',
     setupHint: 'حط فخ فكل طريق: {n} طرق و{n} فخاخ. ولا صيفط وخلي اللعبة توزعهم.',
     setupHintLeft: 'باقي {n} طرق بلا فخ. ولا صيفط وخلي اللعبة تكملهم.',
     setupReady: 'التحدي واجد. صيفطو لصاحبك.',
@@ -325,7 +328,7 @@ var I18N = {
     clear: 'مسح',
     send: 'صيفط التحدي',
     playTitle: 'وصل للراية',
-    playSub: 'الفخاخ مخبية فالمتاهة. 3 محاولات و30 ثانية.',
+    playSub: 'الفخاخ مخبية فالمتاهة. {lives} محاولات و{secs} ثانية.',
     attempts: 'محاولات',
     playHint: 'حرّك بإصبعك على البلاصة اللي حدّك. وصل للراية.',
     fallToast: 'طاح فالفخ!',
@@ -343,12 +346,14 @@ var I18N = {
     winFalls: ' وطاح ليك {times}.',
     winNoFalls: ' وبلا ما تطيح حتى مرة.',
     timeTitle: 'سالا الوقت',
-    timeText: 'ما وصلتيش للراية ف 30 ثانية.',
+    timeText: 'ما وصلتيش للراية ف {secs} ثانية.',
     timeTextFalls: 'طاح ليك {times}، وما وصلتيش للراية.',
-    trapsTitle: '3 فخاخ!',
-    trapsText: 'طاح 3 مرات. الفخاخ ديال صاحبك ربحوك.',
+    trapsTitle: '{lives} فخاخ!',
+    trapsText: 'طاح {lives} مرات. الفخاخ ديال صاحبك ربحوك.',
     yourTurn: 'انتقم',
     sendFall: 'أرسل له المشهد',
+    sendFallTitle: 'صيفط الطيحة',
+    sendFallText: 'باش يشوف بعينيه كيفاش طحت.',
     revenge: 'انتقم',
     retry: 'عاود المحاولة',
     replayTitle: 'صاحبك طاح',
@@ -359,7 +364,7 @@ var I18N = {
     laughText: 'طاح فالفخ بعد {secs} من البداية.',
     replayAgain: 'عاود شوف',
     challengeTitle: 'التحدي واجد',
-    challengeText: 'صيفط هاد الرابط لصاحبك. عندو 30 ثانية و3 محاولات باش يوصل للراية.',
+    challengeText: 'صيفط هاد الرابط لصاحبك. عندو {secs} ثانية و{lives} محاولات باش يوصل للراية.',
     sendWa: 'صيفط فواتساب',
     copy: 'نسخ الرابط',
     copied: 'تنسخ ✓',
@@ -381,6 +386,7 @@ var I18N = {
     fine: 'No download · No account · Everything in the link',
     setupTitle: 'Hide {n} traps',
     setupSub: 'Hide them in the maze. Your friend walks right through here.',
+    entriesHint: '{ways} ways in along the top: left, middle, right. Your friend starts from one of them.',
     setupHint: 'One trap per corridor: {n} corridors, {n} traps. Or send it and let the game place them.',
     setupHintLeft: '{n} corridors left. Or send it and let the game fill them in.',
     setupReady: 'The challenge is ready. Send it to your friend.',
@@ -388,7 +394,7 @@ var I18N = {
     clear: 'Clear',
     send: 'Send challenge',
     playTitle: 'Reach the flag',
-    playSub: 'Traps are hidden in the maze. 3 tries, 30 seconds.',
+    playSub: 'Traps are hidden in the maze. {lives} tries, {secs} seconds.',
     attempts: 'tries',
     playHint: 'Swipe, or tap the tile next to you. Reach the flag.',
     fallToast: 'Trap!',
@@ -406,12 +412,14 @@ var I18N = {
     winFalls: ' You fell {times}.',
     winNoFalls: ' Without falling once.',
     timeTitle: "Time's up",
-    timeText: "You didn't reach the flag in 30 seconds.",
+    timeText: "You didn't reach the flag in {secs} seconds.",
     timeTextFalls: "You fell {times} and didn't reach the flag.",
-    trapsTitle: '3 traps!',
-    trapsText: "You fell 3 times. Your friend's traps won.",
+    trapsTitle: '{lives} traps!',
+    trapsText: "You fell {lives} times. Your friend's traps won.",
     yourTurn: 'Get revenge',
     sendFall: 'Send him the scene',
+    sendFallTitle: 'Send the fall',
+    sendFallText: 'So they see with their own eyes how you fell.',
     revenge: 'Get revenge',
     retry: 'Try again',
     replayTitle: 'He fell',
@@ -422,7 +430,7 @@ var I18N = {
     laughText: 'He fell in the trap {secs} in.',
     replayAgain: 'Watch again',
     challengeTitle: 'Challenge ready',
-    challengeText: 'Send this link to your friend. He gets 30 seconds and 3 tries to reach the flag.',
+    challengeText: 'Send this link to your friend. They get {secs} seconds and {lives} tries to reach the flag.',
     sendWa: 'Send on WhatsApp',
     copy: 'Copy link',
     copied: 'Copied ✓',
@@ -444,6 +452,7 @@ var I18N = {
     fine: 'Sans téléchargement · Sans compte · Tout dans le lien',
     setupTitle: 'Cache {n} pièges',
     setupSub: 'Cache-les dans le labyrinthe. Ton ami va passer par ici.',
+    entriesHint: '{ways} entrées en haut : gauche, milieu, droite. Ton ami part de l\'une d\'elles.',
     setupHint: 'Un piège par couloir : {n} couloirs, {n} pièges. Ou envoie et laisse le jeu les poser.',
     setupHintLeft: 'Encore {n} couloirs. Ou envoie et laisse le jeu les compléter.',
     setupReady: 'Le défi est prêt. Envoie-le à ton ami.',
@@ -451,7 +460,7 @@ var I18N = {
     clear: 'Effacer',
     send: 'Envoyer le défi',
     playTitle: 'Atteins le drapeau',
-    playSub: 'Les pièges sont cachés. 3 essais, 30 secondes.',
+    playSub: 'Les pièges sont cachés. {lives} essais, {secs} secondes.',
     attempts: 'essais',
     playHint: "Glisse, ou touche la case d'à côté. Atteins le drapeau.",
     fallToast: 'Piégé !',
@@ -469,12 +478,14 @@ var I18N = {
     winFalls: ' Tu es tombé {times}.',
     winNoFalls: ' Sans tomber une seule fois.',
     timeTitle: 'Temps écoulé',
-    timeText: "Tu n'as pas atteint le drapeau en 30 secondes.",
+    timeText: "Tu n'as pas atteint le drapeau en {secs} secondes.",
     timeTextFalls: "Tu es tombé {times} et tu n'as pas atteint le drapeau.",
-    trapsTitle: '3 pièges !',
-    trapsText: "Tu es tombé 3 fois. Les pièges de ton ami ont gagné.",
+    trapsTitle: '{lives} pièges !',
+    trapsText: "Tu es tombé {lives} fois. Les pièges de ton ami ont gagné.",
     yourTurn: 'Venge-toi',
     sendFall: 'Envoie-lui la scène',
+    sendFallTitle: 'Envoie la chute',
+    sendFallText: 'Pour qu\'il voie de ses yeux comment tu es tombé.',
     revenge: 'Venge-toi',
     retry: 'Réessayer',
     replayTitle: 'Il est tombé',
@@ -485,7 +496,7 @@ var I18N = {
     laughText: 'Il est tombé dans le piège après {secs}.',
     replayAgain: 'Revoir',
     challengeTitle: 'Défi prêt',
-    challengeText: 'Envoie ce lien à ton ami. Il a 30 secondes et 3 essais pour atteindre le drapeau.',
+    challengeText: 'Envoie ce lien à ton ami. Il a {secs} secondes et {lives} essais pour atteindre le drapeau.',
     sendWa: 'Envoyer sur WhatsApp',
     copy: 'Copier le lien',
     copied: 'Copié ✓',
@@ -507,6 +518,7 @@ var I18N = {
     fine: 'Sin descargas · Sin cuenta · Todo en el enlace',
     setupTitle: 'Pon {n} trampas',
     setupSub: 'Escóndelas en el laberinto. Tu amigo va a pasar por aquí.',
+    entriesHint: '{ways} entradas arriba: izquierda, centro, derecha. Tu amigo empieza en una de ellas.',
     setupHint: 'Una trampa por pasillo: {n} pasillos, {n} trampas. O envía y deja que el juego las ponga.',
     setupHintLeft: 'Quedan {n} pasillos. O envía y deja que el juego las complete.',
     setupReady: 'El reto está listo. Mándaselo a tu amigo.',
@@ -514,7 +526,7 @@ var I18N = {
     clear: 'Borrar',
     send: 'Enviar reto',
     playTitle: 'Llega a la meta',
-    playSub: 'Las trampas están escondidas. 3 intentos, 30 segundos.',
+    playSub: 'Las trampas están escondidas. {lives} intentos, {secs} segundos.',
     attempts: 'intentos',
     playHint: 'Desliza o toca la casilla de al lado. Llega a la meta.',
     fallToast: '¡Trampa!',
@@ -532,12 +544,14 @@ var I18N = {
     winFalls: ' Caíste {times}.',
     winNoFalls: ' Sin caer ni una vez.',
     timeTitle: 'Se acabó el tiempo',
-    timeText: 'No llegaste a la meta en 30 segundos.',
+    timeText: 'No llegaste a la meta en {secs} segundos.',
     timeTextFalls: 'Caíste {times} y no llegaste a la meta.',
-    trapsTitle: '¡3 trampas!',
-    trapsText: 'Caíste 3 veces. Ganaron las trampas de tu amigo.',
+    trapsTitle: '¡{lives} trampas!',
+    trapsText: 'Caíste {lives} veces. Ganaron las trampas de tu amigo.',
     yourTurn: 'Véngate',
     sendFall: 'Mándale la escena',
+    sendFallTitle: 'Manda la caída',
+    sendFallText: 'Para que vea con sus ojos cómo caíste.',
     revenge: 'Véngate',
     retry: 'Reintentar',
     replayTitle: 'Se cayó',
@@ -548,7 +562,7 @@ var I18N = {
     laughText: 'Cayó en la trampa a los {secs}.',
     replayAgain: 'Ver otra vez',
     challengeTitle: 'Reto listo',
-    challengeText: 'Manda este enlace a tu amigo. Tiene 30 segundos y 3 intentos para llegar a la meta.',
+    challengeText: 'Manda este enlace a tu amigo. Tiene {secs} segundos y {lives} intentos para llegar a la meta.',
     sendWa: 'Enviar por WhatsApp',
     copy: 'Copiar enlace',
     copied: 'Copiado ✓',
@@ -594,6 +608,8 @@ function secText(n) {
   var MAZES = [
     {
       id: 'n', w: 9, h: 13, start: 8, end: 108,
+      /* three ways in along the walk-in strip: left, middle, right */
+      entries: [0, 4, 8],
       /* row 0 is the walk-in strip, row 12 the merge strip: never trappable */
       noTrap: [0,1,2,3,4,5,6,7,8,108,109,110,111,112,113,114,115,116],
       walls: [9,1,1,1,1,1,1,1,3,10,14,10,14,10,10,10,14,10,12,3,10,9,6,10,10,9,6,9,6,10,8,3,14,10,8,3,10,9,6,10,10,9,6,10,10,10,12,3,14,10,8,3,14,10,12,3,10,9,6,10,10,9,6,9,6,10,8,3,14,10,8,3,10,9,6,10,10,9,6,10,10,10,8,3,10,10,8,3,10,10,10,10,10,10,10,10,10,10,10,10,14,10,14,10,14,10,14,10,12,5,4,5,4,5,4,5,6],
@@ -623,6 +639,15 @@ function secText(n) {
   var MZ = MAZES[0], WALLS = MZ.walls, START = MZ.start, END = MZ.end;
   W = MZ.w; H = MZ.h; N = W * H;   /* the default board is not 6x8: take its grid */
   var TRAP_MAX = 3, TIME = 30, LIVES = 3;
+  /* which of the entry cells this challenge starts from. The setter picks one at
+     random when the challenge is made and it rides in the link as st= */
+  var WANT_ENTRY = 0, START_ENTRY = 0;
+  function entryCells() { return (MZ.entries && MZ.entries.length) ? MZ.entries : [MZ.start]; }
+  function setEntry(idx) {
+    var e = entryCells();
+    START_ENTRY = (typeof idx === 'number' && idx >= 0 && idx < e.length) ? idx : 0;
+    START = e[START_ENTRY];
+  }
   function setMaze(id) {
     var i, found = null;
     for (i = 0; i < MAZES.length; i++) if (MAZES[i].id === id) { found = MAZES[i]; break; }
@@ -631,6 +656,7 @@ function secText(n) {
     W = found.w; H = found.h; N = W * H; START = found.start; END = found.end;
     routesCache = { id: '', list: null };
     TRAP_MAX = Math.min(5, corridorList().length || 3);
+    setEntry(WANT_ENTRY);
   }
   function mazeIdFromHash(v) {
     if (!v) return LEGACY_MAZE_ID;
@@ -765,6 +791,7 @@ function secText(n) {
     this.fx = q('.fx', svg);
     this.trailCells = [START];
     this.setToken(START, false);
+    this.setEntries(entryCells(), -1);
   }
   Board.prototype.markup = function () {
     var u = this.u, d = '', x, y, c, w, x0, y0;
@@ -788,9 +815,9 @@ function secText(n) {
       '<path d="' + d + '" fill="none" stroke="url(#' + u + '-wall)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<polyline class="trail" points="" fill="none" stroke="#c8ff3d" stroke-opacity=".2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<g class="marks">' +
-      '<circle cx="' + cellX(START) + '" cy="' + cellY(START) + '" r="36" fill="none" stroke="#c8ff3d" stroke-opacity=".4" stroke-width="3" stroke-dasharray="7 7"/>' +
       '<g transform="translate(' + cellX(END) + ',' + cellY(END) + ')">' + cellIcon('flag', 74, 120) + '</g>' +
       '</g>' +
+      '<g class="entries"></g>' +
       '<g class="no-trap"></g>' +
       '<g class="traps"></g><g class="fx"></g>' +
       '<g class="token">' +
@@ -815,6 +842,7 @@ function secText(n) {
     this.fx = q('.fx', this.svg);
     this.trailCells = [START];
     this.setToken(START, false);
+    this.setEntries(entryCells(), -1);
   };
   Board.prototype.setToken = function (cell, animate) {
     var t = this.token;
@@ -845,6 +873,21 @@ function secText(n) {
     layer.innerHTML = (cells || []).map(function (c) {
       return '<rect x="' + ((c % W) * 100 + 6) + '" y="' + (Math.floor(c / W) * 100 + 6) + '" width="88" height="88" rx="14" ' +
         'fill="url(#' + u + '-hatch)" stroke="#8e8ea8" stroke-opacity=".35" stroke-width="2" stroke-dasharray="9 7"/>';
+    }).join('');
+  };
+  /* the ways in: drawn as a chevron on every entry cell. active = the one this
+     challenge uses (friend screen only); -1 leaves all three equal. */
+  Board.prototype.setEntries = function (cells, active) {
+    var layer = q('.entries', this.svg);
+    if (!layer) return;
+    var u = this.u;
+    layer.innerHTML = (cells || []).map(function (c, i) {
+      var on = (active === i), dim = (active >= 0 && active !== i);
+      return '<g transform="translate(' + cellX(c) + ',' + cellY(c) + ')" opacity="' + (dim ? '.34' : '1') + '">' +
+        '<circle r="33" fill="none" stroke="#c8ff3d" stroke-opacity="' + (on ? '.95' : '.42') + '" stroke-width="' + (on ? '4' : '3') + '"' +
+        (on ? '' : ' stroke-dasharray="7 7"') + (on ? ' filter="url(#' + u + '-glow)"' : '') + '/>' +
+        '<path d="M-9 -5 L0 5 L9 -5" fill="none" stroke="#c8ff3d" stroke-opacity="' + (on ? '.95' : '.5') + '" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</g>';
     }).join('');
   };
   Board.prototype.setTraps = function (cells) {
@@ -991,7 +1034,8 @@ function secText(n) {
     document.documentElement.dir = d.dir;
     document.title = d.title;
     var nodes = document.querySelectorAll('[data-t]');
-    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = T(nodes[i].getAttribute('data-t'));
+    var bag = { n: TRAP_MAX, lives: LIVES, secs: TIME, ways: entryCells().length };
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = fmt(T(nodes[i].getAttribute('data-t')), bag);
     var chip = q('#lang-chip'); if (chip) chip.textContent = d.code;
     var back = q('#btn-setup-back'); if (back) back.textContent = d.dir === 'rtl' ? '›' : '‹';
     var logo = q('#logo');
@@ -1023,10 +1067,10 @@ function secText(n) {
   /* ============ links ============ */
   function baseURL() { return location.origin + location.pathname; }
   function trapsStr(traps) { return traps.map(function (c) { return c.toString(36); }).join('-'); }
-  function linkPlay(traps) { return baseURL() + '#p=' + trapsStr(traps) + '&m=' + MZ.id + '&l=' + LANG; }
+  function linkPlay(traps) { return baseURL() + '#p=' + trapsStr(traps) + '&m=' + MZ.id + '&st=' + START_ENTRY + '&l=' + LANG; }
   function linkReplay(f, traps) {
     return baseURL() + '#r=' + f.moves.map(function (d) { return MOVE_CHARS.charAt(d); }).join('') +
-      '&p=' + trapsStr(traps) + '&x=' + f.trap.toString(36) + '&e=' + f.elapsed + '&n=' + f.attempt + '&m=' + MZ.id + '&l=' + LANG;
+      '&p=' + trapsStr(traps) + '&x=' + f.trap.toString(36) + '&e=' + f.elapsed + '&n=' + f.attempt + '&m=' + MZ.id + '&st=' + START_ENTRY + '&l=' + LANG;
   }
   function parseTraps(s) {
     if (!s) return null;
@@ -1036,6 +1080,7 @@ function secText(n) {
     for (var i = 0; i < parts.length; i++) {
       var n = parseInt(parts[i], 36);
       if (isNaN(n) || n < 0 || n >= N || n === START || n === END) return null;
+      if (noTrapCells().indexOf(n) >= 0) return null;
       if (out.indexOf(n) >= 0) return null;
       out.push(n);
     }
@@ -1047,7 +1092,19 @@ function secText(n) {
     var p = new URLSearchParams(h);
     var lang = p.get('l') || '';
     var maze = mazeIdFromHash(p.get('m') || '');
+    var stRaw = p.get('st'), st = (stRaw === null || stRaw === '') ? null : parseInt(stRaw, 10);
+    if (st !== null && (isNaN(st) || st < 0)) st = null;
+    /* a fresh challenge picks its way in here, so the link can carry it */
+    if (st === null && p.has('s') && !p.has('p')) st = null;
+    WANT_ENTRY = (st === null) ? 0 : st;
     setMaze(maze);   /* trap payloads are validated against this board's grid */
+    if (p.has('s') && !p.has('p')) {
+      /* the setter's screen: choose the way in now if the link does not fix one */
+      if (st === null || st >= entryCells().length) { WANT_ENTRY = Math.floor(Math.random() * entryCells().length); setEntry(WANT_ENTRY); }
+      else setEntry(WANT_ENTRY);
+      return { mode: 'setup', lang: lang, maze: maze, traps: parseTraps(p.get('s')) || [], entry: START_ENTRY, fresh: st === null };
+    }
+    setEntry(WANT_ENTRY);
     if (p.has('p')) {
       var traps = parseTraps(p.get('p'));
       if (!traps) return { mode: 'home', bad: true, lang: lang };
@@ -1057,13 +1114,19 @@ function secText(n) {
         return {
           mode: 'replay', lang: lang, maze: maze, traps: traps, moves: p.get('r') || '', trap: trap,
           elapsed: Math.max(0, parseInt(p.get('e'), 10) || 0),
-          attempt: Math.max(1, parseInt(p.get('n'), 10) || 1)
+          attempt: Math.max(1, parseInt(p.get('n'), 10) || 1), entry: START_ENTRY
         };
       }
-      return { mode: 'play', lang: lang, maze: maze, traps: traps };
+      return { mode: 'play', lang: lang, maze: maze, traps: traps, entry: START_ENTRY };
     }
-    if (p.has('s')) return { mode: 'setup', lang: lang, maze: maze, traps: parseTraps(p.get('s')) || [] };
     return { mode: 'home', lang: lang };
+  }
+  function syncHashEntry() {
+    var h = location.hash.replace(/^#/, '');
+    var p = new URLSearchParams(h);
+    if (p.get('st') === String(START_ENTRY)) return;
+    p.set('st', String(START_ENTRY));
+    try { history.replaceState(null, '', location.pathname + location.search + '#' + p.toString()); } catch (e) {}
   }
   function nav(hash) {
     if (location.hash === hash) route(); else location.hash = hash;
@@ -1085,8 +1148,12 @@ function secText(n) {
     }
     setupBoard.setMaze(MZ.id);
     setupBoard.setNoTrap(noTrapCells());
+    setupBoard.setTokenVisible(false);   /* which way in stays a secret until the friend opens it */
+    setupBoard.setEntries(entryCells(), -1);
     setupBoard.clearFx();
     setupBoard.setTraps(setup.traps);
+    var cap = q('#setup-entries');
+    if (cap) cap.textContent = fmt(T('entriesHint'), { ways: entryCells().length });
     paintSetup();
     show('setup');
   }
@@ -1140,7 +1207,7 @@ function secText(n) {
     var n = setup.traps.length;
     q('#trap-count').textContent = n;
     var total = q('#trap-total');
-    if (total) total.textContent = '/ ' + TRAP_MAX;
+    if (total) total.textContent = ' / ' + TRAP_MAX;
     var title = q('#setup-title');
     if (title) title.textContent = fmt(T('setupTitle'), { n: TRAP_MAX });
     var btn = q('#btn-share');
@@ -1239,7 +1306,7 @@ function secText(n) {
       openSheet({
         icon: 'devil',
         title: T('challengeTitle'),
-        text: T('challengeText'),
+        text: fmt(T('challengeText'), { secs: TIME, lives: LIVES }),
         link: link,
         actions: [
           { label: T('sendWa'), kind: 'wa', href: waHref(fmt(T('waChallenge'), { n: setup.traps.length || TRAP_MAX }) + '\n' + link) },
@@ -1265,6 +1332,8 @@ function secText(n) {
       attachInput(playBoard.svg, tapCell, tryMove);
     }
     playBoard.setMaze(MZ.id);
+    playBoard.setEntries(entryCells(), START_ENTRY);
+    playBoard.setTokenVisible(true);
     playBoard.clearFx();
     playBoard.setToken(START, false);
     playBoard.clearTrail();
@@ -1365,10 +1434,10 @@ function secText(n) {
       text = fmt(T('winText'), { secs: secText(left) }) + (falls ? fmt(T('winFalls'), { times: timesText(falls) }) : T('winNoFalls'));
     } else if (kind === 'time') {
       ico = 'clock'; title = T('timeTitle');
-      text = falls ? fmt(T('timeTextFalls'), { times: timesText(falls) }) : T('timeText');
+      text = falls ? fmt(T('timeTextFalls'), { times: timesText(falls) }) : fmt(T('timeText'), { secs: TIME });
     } else {
-      ico = 'burst'; title = T('trapsTitle');
-      text = T('trapsText');
+      ico = 'burst'; title = fmt(T('trapsTitle'), { lives: LIVES });
+      text = fmt(T('trapsText'), { lives: LIVES });
     }
     var acts = [{ label: T('yourTurn'), kind: 'primary', onClick: function () { closeSheet(); nav('#s&m=' + startMazeId() + '&l=' + LANG); } }];
     if (falls) acts.push({ label: T('sendFall'), kind: 'ghost', onClick: function () { closeSheet(); shareFall(P.falls[P.falls.length - 1]); } });
@@ -1378,8 +1447,8 @@ function secText(n) {
   function shareFall(f) {
     var link = linkReplay(f, P.traps);
     openSheet({
-      icon: 'laugh', title: 'صيفط الطيحة',
-      text: 'باش يشوف بعينيه كيفاش طحت.',
+      icon: 'laugh', title: T('sendFallTitle'),
+      text: T('sendFallText'),
       link: link,
       actions: [
         { label: T('sendWa'), kind: 'wa', href: waHref(T('waFall') + link) },
@@ -1394,6 +1463,7 @@ function secText(n) {
     clearTimeout(R.timer);
     if (!replayBoard) replayBoard = new Board(q('#svg-replay'));
     replayBoard.setMaze(MZ.id);
+    replayBoard.setEntries(entryCells(), START_ENTRY);
     replayBoard.clearFx();
     replayBoard.setTokenVisible(true);
     replayBoard.setToken(START, false);
@@ -1457,14 +1527,27 @@ function secText(n) {
     setMaze(r.maze);
     if (r.mode === 'play') { resetPlay(r.traps); return; }
     if (r.mode === 'replay') { startReplay(r); return; }
-    if (r.mode === 'setup') { startSetup(r.traps); return; }
+    if (r.mode === 'setup') { startSetup(r.traps); if (r.fresh) syncHashEntry(); return; }
     show('home');
   }
+
+  /* ============ ad slot ============ */
+  /* Empty slot = no box at all (the band under the screens stays reserved, so nothing
+     moves when an ad does appear). Pass markup to show a creative, null to collapse. */
+  function paintAd(html) {
+    var slot = q('#ad-slot'), inner = q('#ad-slot-inner');
+    if (!slot || !inner) return;
+    if (!html) { slot.hidden = true; return; }
+    inner.innerHTML = html;
+    slot.hidden = false;
+  }
+  function adDemo() { paintAd('<span class="ad-ph">' + T('adLabel') + '</span>'); }
 
   /* ============ init ============ */
   function init() {
     homeBoard = new Board(q('#svg-home'));
     homeBoard.svg.style.pointerEvents = 'none';
+    homeBoard.setEntries(entryCells(), -1);
     homeBoard.setTraps([12, 27, 33]);
     homeBoard.setToken(18, false);
     homeBoard.face(2);
@@ -1484,6 +1567,8 @@ function secText(n) {
     });
     q('#lang-chip').addEventListener('click', openLangSheet);
     q('#sheet').addEventListener('click', function (e) { if (e.target === q('#sheet')) closeSheet(); });
+    var adPreview = new URLSearchParams((location.hash + '&' + location.search).replace(/^#/, ''));
+    if (adPreview.get('ad') === '1') adDemo(); else paintAd(null);
     window.addEventListener('hashchange', route);
     document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
     route();
@@ -1496,7 +1581,10 @@ function secText(n) {
     maze: function () { return { id: MZ.id, walls: WALLS.slice(), w: W, h: H, start: START, end: END, corridors: corridorList().map(function (c) { return c.slice(); }), noTrap: noTrapCells().slice() }; },
     mazeIds: function () { return MAZES.map(function (m) { return m.id; }); },
     start: START, end: END, w: W, h: H, trapMax: function () { return TRAP_MAX; },
-    traps: function () { return setup.traps.slice(); }
+    traps: function () { return setup.traps.slice(); },
+    entry: function () { return { index: START_ENTRY, cell: START, cells: entryCells().slice() }; },
+    adSlot: paintAd, adDemo: adDemo,
+    sfx: sfx, audioState: function () { return actx ? actx.state : 'none'; }
   };
 })();
 
