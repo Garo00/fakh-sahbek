@@ -247,7 +247,9 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
       <p class="sub" data-t="playSub">الفخاخ مخبية فالمتاهة.</p>
     </div>
     <div class="boardwrap"><svg id="svg-play"></svg></div>
-    <div class="foot"><p class="hint" data-t="playHint">حرّك بإصبعك على البلاصة اللي حدّك. وصل للراية.</p></div>
+    <div class="foot"><p class="hint" data-t="playHint">حرّك بإصبعك على البلاصة اللي حدّك. وصل للراية.</p>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-declare" hidden data-t="declare" style="margin-top:8px">صرّح</button>
+    </div>
   </section>
 
   <!-- REPLAY -->
@@ -414,7 +416,15 @@ var I18N = {
     decoyPlaced: 'حطيت أثر كاذب. شكله زي الفخ بالظبط.',
     decoyStepped: 'أثر كاذب!',
     free: 'مجاني',
-    decoyOne: 'أثر كاذب واحد بس فالجولة.',
+    decoyOne: 'الأثر الكاذب بييجي مع الفخ. شيل الفخ نفسه.',
+    decoyComes: 'الأثر الكاذب بييجي مع كل فخ، مش بيتشرى.',
+    trapLate: 'فخ متأخر',
+    declare: 'صرّح',
+    declareHint: 'دوس على علامة قريبة منك وصرّح إنها فخ حقيقي. الغلط بيخسر محاولة.',
+    declareRight: 'صرّحت صح! الفخ اتحيد و+3 ثواني.',
+    declareWrong: 'صرّحت غلط! دي أثر كاذب. خسرت محاولة.',
+    declareUsed: 'صرّحت مرة واحدة فالجولة.',
+    declareFar: 'العلامة دي بعيدة. اقرب منها الأول.',
     powerTitle: 'اختار قوتك',
     powerText: 'عندك {n} عملات للقوة. واحدة بس قبل ما تجري.',
     powerTime: '+5 ثواني',
@@ -977,7 +987,7 @@ function secText(n) {
     var cx = cell % W, cy = Math.floor(cell / W), out = '', x, y, c;
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
       if (Math.abs(x - cx) + Math.abs(y - cy) <= radius) continue;
-      out += '<rect x="' + (x * 100) + '" y="' + (y * 100) + '" width="100" height="100" fill="#06060b" opacity=".94"/>';
+      out += '<rect x="' + (x * 100) + '" y="' + (y * 100) + '" width="100" height="100" fill="#08080f" opacity="1"/>';
     }
     layer.innerHTML = out;
   };
@@ -1250,9 +1260,10 @@ function secText(n) {
     { id: 'basic', cost: 1, key: 'trapBasic', icon: 'bomb' },
     { id: 'slow', cost: 2, key: 'trapSlow', icon: 'clock' },
     { id: 'blind', cost: 3, key: 'trapBlind', icon: 'burst' },
-    { id: 'decoy', cost: 0, key: 'trapDecoy', icon: 'bomb' }
+    { id: 'decoy', cost: 0, key: 'trapDecoy', icon: 'bomb', palette: false },
+    { id: 'late', cost: 1, key: 'trapLate', icon: 'clock' }
   ];
-  var DECOY = 3, VISION = 3;   /* the fake trail is type 3; the runner sees this far */
+  var DECOY = 3, LATE = 4, VISION = 3;   /* the fake trail is type 3; the runner sees this far */
   var POWERS = [
     { id: 'time', cost: 1, key: 'powerTime' },
     { id: 'life', cost: 2, key: 'powerLife' },
@@ -1335,20 +1346,11 @@ function secText(n) {
         }
       }
     }
-    /* bait: with a coin left, mark a corridor it did not trap */
-    if (budget >= TRAP_TYPES[DECOY].cost) {
-      for (i = 0; i < order.length; i++) {
-        var pool2 = corridorCells(order[i]).filter(function (c) {
-          return t.indexOf(c) < 0 && noTrapCells().indexOf(c) < 0 && cellRoutes(c).length === 1;
-        });
-        if (!pool2.length) continue;
-        t.push(pool2[Math.floor(Math.random() * pool2.length)]);
-        ty.push(DECOY);
-        budget -= TRAP_TYPES[DECOY].cost;
-        break;
-      }
-    }
+    /* one decoy rides along with each real trap, four at most */
+    var reals = [], i2;
+    for (i2 = 0; i2 < t.length; i2++) if (ty[i2] !== DECOY) reals.push(t[i2]);
     D.t = t; D.ty = ty;
+    for (i2 = 0; i2 < reals.length && i2 < 4; i2++) addDecoyFor();
   }
   function aiRunStart() {
     setMaze('n'); setEntry(D.e);
@@ -1437,6 +1439,7 @@ function secText(n) {
     var pal = q('#palette'), i, k, n;
     var html = '';
     for (i = 0; i < TRAP_TYPES.length; i++) {
+      if (TRAP_TYPES[i].palette === false) continue;
       n = 0;
       for (k = 0; k < D.ty.length; k++) if (D.ty[k] === i) n++;
       html += '<button type="button" class="pal' + (D_SEL === i ? ' on' : '') + '" data-i="' + i + '">' +
@@ -1459,9 +1462,33 @@ function secText(n) {
     for (i = 0; i < D.t.length; i++) if (D.ty[i] !== DECOY) out.push(D.t[i]);
     return out;
   }
+  function decoyCount() {
+    var n = 0, i;
+    for (i = 0; i < D.ty.length; i++) if (D.ty[i] === DECOY) n++;
+    return n;
+  }
+  /* the bait that comes with a trap: one free decoy per real trap, four at most */
+  function addDecoyFor() {
+    if (decoyCount() >= 4) return;
+    var pool = [], i;
+    for (i = 0; i < N; i++) {
+      if (D.t.indexOf(i) >= 0) continue;
+      if (noTrapCells().indexOf(i) >= 0) continue;
+      if (cellRoutes(i).length !== 1) continue;
+      pool.push(i);
+    }
+    if (!pool.length) return;
+    D.t.push(pool[Math.floor(Math.random() * pool.length)]);
+    D.ty.push(DECOY);
+  }
   function duelTap(c) {
     var i = D.t.indexOf(c);
-    if (i >= 0) { D.t.splice(i, 1); D.ty.splice(i, 1); sfx.bump(); paintDuelSetup(); return; }
+    if (i >= 0) {
+      if (D.ty[i] === DECOY) { sfx.bump(); toast(T('decoyOne'), 1800); return; }
+      D.t.splice(i, 1); D.ty.splice(i, 1);
+      if (D.ty[i] === DECOY) { D.t.splice(i, 1); D.ty.splice(i, 1); }   /* its decoy goes with it */
+      sfx.bump(); paintDuelSetup(); return;
+    }
     if (TRAP_TYPES[D_SEL].cost > dLeft()) { sfx.bump(); toast(T('noCoins')); return; }
     var problem;
     if (D_SEL === DECOY) {
@@ -1475,7 +1502,7 @@ function secText(n) {
     }
     if (problem) { sfx.bump(); toast(T(problem), 2000); return; }
     D.t.push(c); D.ty.push(D_SEL); sfx.pop();
-    if (D_SEL === DECOY) toast(T('decoyPlaced'), 1300);
+    addDecoyFor();
     paintDuelSetup();
   }
   function duelSend() {
@@ -1766,6 +1793,43 @@ function secText(n) {
     if (added) { toast(T('trapsFilled'), 1300); setTimeout(show, 620); } else show();
   }
 
+  /* ============ the call: point at one mark a round and declare it a real trap ============ */
+  var DECLARE = { on: false, used: false };
+  function declareStart() {
+    if (!D || D.ph !== 'run' || P.over) return;
+    if (DECLARE.used) { toast(T('declareUsed'), 1500); return; }
+    DECLARE.on = true;
+    toast(T('declareHint'), 2200);
+  }
+  function declareResolve(cell) {
+    var px = P.pos % W, py = Math.floor(P.pos / W);
+    var dist = Math.abs(cell % W - px) + Math.abs(Math.floor(cell / W) - py);
+    if (dist > VISION) { toast(T('declareFar'), 1500); return; }
+    if (P.traps.indexOf(cell) < 0) { toast(T('declareFar'), 1200); return; }
+    DECLARE.on = false; DECLARE.used = true;
+    var ti = P.traps.indexOf(cell);
+    var isReal = D.ty[ti] !== DECOY;
+    if (isReal) {
+      P.traps.splice(ti, 1);
+      D.t.splice(ti, 1); D.ty.splice(ti, 1);
+      if (P.started) P.endAt += 3000; else { P.time += 3; paintTime(P.time); }
+      sfx.pop();
+      toast(T('declareRight'), 2000);
+    } else {
+      P.locked = true; pauseClock();
+      P.lives--; paintLives();
+      sfx.bump(); vibrate([0, 30, 50, 90]);
+      toast(T('declareWrong'), 2000);
+      setTimeout(function () {
+        if (P.lives <= 0) { lose('traps'); return; }
+        P.pos = START; P.moves = [];
+        playBoard.setToken(START, false); playBoard.setTokenVisible(true); playBoard.clearTrail();
+        P.locked = false; resumeClock();
+      }, 1150);
+    }
+    playBoard.setMarks(P.traps, D.ty);
+  }
+
   /* ============ play ============ */
   var P = {};
   function resetPlay(traps) {
@@ -1773,7 +1837,7 @@ function secText(n) {
     P = {
       traps: traps.slice(), spent: {}, pos: START, lives: LIVES, time: TIME,
       started: false, running: false, locked: false, over: false,
-      moves: [], falls: [], endAt: 0, timer: null, lastTickSec: 99
+      moves: [], falls: [], endAt: 0, timer: null, lastTickSec: 99, lateArmed: {}
     };
     if (!playBoard) {
       playBoard = new Board(q('#svg-play'));
@@ -1792,6 +1856,9 @@ function secText(n) {
     q('#timer-pill').classList.remove('warn');
     q('#progress').classList.remove('warn');
     q('#progress-bar').style.width = '100%';
+    DECLARE = { on: false, used: false };
+    q('#btn-declare').hidden = !(D && D.ph === 'run');
+    q('#btn-declare').disabled = false;
     paintLives();
     show('play');
   }
@@ -1827,6 +1894,7 @@ function secText(n) {
   function resumeClock() { if (P.running && !P.locked && !P.over && !P.timer && P.time > 0) startClock(); }
 
   function tapCell(c) {
+    if (DECLARE.on) { declareResolve(c); return; }
     if (P.locked || P.over) return;
     var x = c % W, y = Math.floor(c / W), px = P.pos % W, py = Math.floor(P.pos / W);
     if (Math.abs(x - px) + Math.abs(y - py) !== 1) { sfx.bump(); return; }
@@ -1846,7 +1914,9 @@ function secText(n) {
     playBoard.svg.classList.add('moved');
     var ti = P.traps.indexOf(P.pos);
     if (ti >= 0 && !P.spent[P.pos]) {
-      if (D && D.ph === 'run' && D.ty[ti] === DECOY) { sfx.step(); toast(T('decoyStepped'), 900); }
+      var ty = (D && D.ph === 'run') ? D.ty[ti] : 0;
+      if (ty === DECOY) { sfx.step(); toast(T('decoyStepped'), 900); }
+      else if (ty === LATE && !P.lateArmed[P.pos]) { P.lateArmed[P.pos] = 1; sfx.bump(); }
       else { fall(P.pos); return; }
     }
     sfx.step();
@@ -2028,6 +2098,7 @@ function secText(n) {
     q('#btn-setup-back').addEventListener('click', function () { nav('#l=' + LANG); });
     q('#btn-clear').addEventListener('click', function () { setup.traps = []; setupBoard.setTraps([]); paintSetup(); sfx.bump(); });
     q('#btn-share').addEventListener('click', function () { if (D && D.ph === 'set') duelSend(); else openChallengeShare(); });
+    q('#btn-declare').addEventListener('click', declareStart);
     q('#btn-mute').addEventListener('click', function () {
       muted = !muted;
       q('#mute-ic').innerHTML = icon(muted ? 'soundOff' : 'soundOn');
@@ -2055,6 +2126,7 @@ function secText(n) {
     sfx: sfx, audioState: function () { return actx ? actx.state : 'none'; },
     duel: function () { return D ? JSON.parse(JSON.stringify(D)) : null; },
     pos: function () { return P ? P.pos : null; },
+    declare: function () { return { on: DECLARE.on, used: DECLARE.used }; },
     lives: function () { return P ? P.lives : null; }
   };
 })();
