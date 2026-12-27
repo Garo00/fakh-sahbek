@@ -207,6 +207,7 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
       <p class="fine" data-t="fine">بلا تحميل · بلا حساب · كولشي فالرابط</p>
     </div>
     <button type="button" class="ghost-btn" id="btn-mute" aria-label="sound" style="position:absolute;top:calc(10px + env(safe-area-inset-top));inset-inline-start:16px"><span class="ic-wrap" id="mute-ic"></span></button>
+    <button type="button" class="ghost-btn" id="btn-help" aria-label="help" style="position:absolute;top:calc(10px + env(safe-area-inset-top));inset-inline-start:66px;font-size:17px;font-weight:800">؟</button>
   </section>
 
   <!-- SETUP -->
@@ -284,6 +285,8 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
 
 <style>
 [hidden]{display:none!important}
+.sheet-text{white-space:pre-line}
+.hint{white-space:pre-line}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:45;opacity:0;background:radial-gradient(circle at 50% 45%,rgba(255,77,94,.55),rgba(255,77,94,0) 65%)}
 #flash.on{animation:flashfade .55s ease-out}
 @keyframes flashfade{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
@@ -428,6 +431,17 @@ var I18N = {
     declareFar: 'العلامة دي بعيدة. اقرب منها الأول.',
     declareNoMark: 'مفيش علامة هنا. دوس على علامة قريبة منك.',
     declareOff: 'اتلغى التصريح. كمّل جريك.',
+    carryHint: 'من الجولة اللي فاتت معاك {n} كمان.',
+    keepOneFree: 'لازم تسيب طريق واحد فاضي. الفخاخ ما تسدّش كل الطرق.',
+    doorHint: 'الرقم على كل باب: عدد الفخاخ الحقيقية في أول الطريق. اختار الأخف.',
+    fallBack: 'رجعت للبداية.',
+    introTitle: 'إزاي تلعب',
+    introText: '1· وزّع فخاخك في المتاهة بعملاتك الأربعة.\n2· ابعت اللينك لصاحبك على واتساب.\n3· استنى يجرّب، وشوف وقع ولا وصل.',
+    introOk: 'فهمت',
+    waitingHint: 'التحدي في إيد صاحبك. لو لسه ما فتحوش، ابعتله تاني، أو جرّبه بنفسك.',
+    sendAgain: 'ابعت تاني',
+    sendChallenge: 'ابعت تحدي جديد',
+    waRematch: 'مباراة تانية؟ 😈 خد اللينك ووزّع فخاخك',
     duelNeedTrap: 'حط فخ واحد على الأقل قبل ما تبعت التحدي.',
     powerTitle: 'اختار قوتك',
     powerText: 'قوة واحدة بس، وقبل ما تجري.',
@@ -666,6 +680,12 @@ function timesText(n) {
   if (LANG === 'fr') return n === 1 ? 'une fois' : n + ' fois';
   if (LANG === 'es') return n === 1 ? 'una vez' : n + ' veces';
   return n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times';
+}
+function coinsText(n) {
+  if (LANG === 'ar') return n === 1 ? 'عملة واحدة' : n === 2 ? 'عملتين' : n + ' عملات';
+  if (LANG === 'fr') return n === 1 ? 'une pièce' : n + ' pièces';
+  if (LANG === 'es') return n === 1 ? 'una moneda' : n + ' monedas';
+  return n === 1 ? 'one coin' : n + ' coins';
 }
 function marksText(n) {
   if (LANG === 'ar') return n === 1 ? 'علامة واحدة' : n === 2 ? 'علامتين' : (n <= 10 ? n + ' علامات' : n + ' علامة');
@@ -906,6 +926,7 @@ function secText(n) {
       '<g transform="translate(' + cellX(END) + ',' + cellY(END) + ')">' + cellIcon('flag', 74, 120) + '</g>' +
       '</g>' +
       '<g class="entries"></g>' +
+      '<g class="door-num"></g>' +
       '<g class="no-trap"></g>' +
       '<g class="traps"></g><g class="fx"></g>' +
       '<g class="token">' +
@@ -977,6 +998,24 @@ function secText(n) {
         '<path d="M-9 -5 L0 5 L9 -5" fill="none" stroke="#c8ff3d" stroke-opacity="' + (on ? '.95' : '.5') + '" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
         '</g>';
     }).join('');
+  };
+  /* the count on a door: small, quiet, on the door itself. Never a position, only a number */
+  Board.prototype.setDoorNums = function (cells, nums) {
+    var layer = q('.door-num', this.svg);
+    if (!layer) return;
+    layer.innerHTML = (cells || []).map(function (c, i) {
+      var n = nums ? nums[i] : null;
+      if (n === null || n === undefined) return '';
+      return '<text x="' + cellX(c) + '" y="' + (cellY(c) + 63) + '" text-anchor="middle" font-size="31" ' +
+        'font-weight="800" fill="#c8ff3d" fill-opacity=".6">' + n + '</text>';
+    }).join('');
+  };
+  /* sent back to the start, and you can see it happen */
+  Board.prototype.returnToken = function (cell) {
+    var t = this.token;
+    t.style.transition = 'transform .5s cubic-bezier(.45,0,.75,1)';
+    t.style.transform = 'translate(' + cellX(cell) + 'px,' + cellY(cell) + 'px)';
+    setTimeout(function () { t.style.transition = ''; }, 540);
   };
   /* what the runner sees: every trap and every decoy carries the same mark */
   Board.prototype.setMarks = function (cells, types) {
@@ -1293,7 +1332,8 @@ function secText(n) {
   function dLink(o) { return baseURL() + '#d=' + dEnc(o) + '&m=' + MZ.id; }
   function ltr(x) { return '\u2066' + x + '\u2069'; }   /* keep "1 - 0" in that order inside right-to-left text */
   function dUsed() { var s = 0, i; for (i = 0; i < D.ty.length; i++) s += TRAP_TYPES[D.ty[i] || 0].cost; return s; }
-  function dLeft() { return DUEL_BUDGET - dUsed(); }
+  function budgetNow() { return DUEL_BUDGET + (D && D.carry ? D.carry : 0); }   /* banked coins ride in */
+  function dLeft() { return budgetNow() - dUsed(); }
   function freshDuel(ai) { return { r: 1, w: [0, 0], t: [], ty: [], e: Math.floor(Math.random() * 3), ph: 'set', p: -1, a: ai ? 1 : 0 }; }
 
   /* the cheapest way through, counting every unspent trap as one attempt */
@@ -1392,15 +1432,27 @@ function secText(n) {
     }
     var x = next % W, y = Math.floor(next / W), px = P.pos % W, py = Math.floor(P.pos / W);
     var di = x > px ? 1 : x < px ? 3 : (y > py ? 2 : 0);
-    tryMove(di);
+    tryMove(di, true);
     AI.timer = setTimeout(aiStep, 230);
   }
   function nextAiRound() {
     D.r++; D.t = []; D.ty = []; D.e = Math.floor(Math.random() * entryCells().length); D.ph = 'set';
+    D.carry = (D.r % 2 === 1) ? (D.humanBank || 0) : 0;    /* his bank waits for his next setting round */
     if (D.r % 2 === 1) { D.runner = 'you'; duelSetup(); }
     else { aiSet(); D.ph = 'run'; D.runner = 'you'; duelRun(); }
   }
 
+  var INTRO_KEY = 'fakh.intro';
+  function introNeeded() { try { return !localStorage.getItem(INTRO_KEY); } catch (e) { return false; } }
+  function showIntro() {
+    openSheet({
+      icon: 'devil', title: T('introTitle'), text: T('introText'),
+      actions: [{
+        label: T('introOk'), kind: 'primary',
+        onClick: function () { closeSheet(); try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) {} }
+      }]
+    });
+  }
   function startDuel(d) {
     var ok = d && (d.ph === 'set' || d.ph === 'run') && d.r >= 1 && d.r <= 9 &&
       Object.prototype.toString.call(d.t) === '[object Array]' && Object.prototype.toString.call(d.ty) === '[object Array]' &&
@@ -1410,10 +1462,11 @@ function secText(n) {
       r: d.r | 0, w: [Math.max(0, d.w[0] | 0), Math.max(0, d.w[1] | 0)],
       t: d.t.slice(0, 8).map(function (x) { return x | 0; }),
       ty: d.ty.slice(0, 8).map(function (x) { return (x | 0) % TRAP_TYPES.length; }),
-      e: ((d.e | 0) % 3 + 3) % 3, ph: d.ph, p: d.p | 0, ai: d.a ? 1 : 0, runner: 'you'
+      e: ((d.e | 0) % 3 + 3) % 3, ph: d.ph, p: d.p | 0, ai: d.a ? 1 : 0, runner: 'you',
+      carry: Math.max(0, Math.min(2, d.c | 0))
     };
     WANT_ENTRY = D.e;
-    if (D.ph === 'set') duelSetup(); else duelRun();
+    if (D.ph === 'set') { duelSetup(); if (D.r === 1 && introNeeded()) showIntro(); } else duelRun();
   }
 
   function duelSetup() {
@@ -1436,16 +1489,19 @@ function secText(n) {
   function paintDuelSetup() {
     q('#setup-title').textContent = T('duelSetupTitle');
     q('#trap-count').textContent = dUsed();
-    q('#trap-total').textContent = ' / ' + DUEL_BUDGET;
+    q('#trap-total').textContent = ' / ' + budgetNow();
     q('#duel-pill').textContent = fmt(T('duelRound'), { n: D.r }) + ' · ' + ltr(D.w[0] + ' - ' + D.w[1]);
     q('#setup-entries').textContent = fmt(T('entriesHint'), { ways: entryCells().length });
-    var left = dLeft();
-    q('#setup-hint').textContent = left <= 0 ? T('budgetDone')
-      : left === 1 ? fmt(T('budgetHintOne'), { n2: DUEL_BUDGET })
-        : left === 2 ? fmt(T('budgetHintTwo'), { n2: DUEL_BUDGET })
-          : fmt(T('budgetHint'), { n: left, n2: DUEL_BUDGET });
+    if (D.sent && D.sentSig !== trapSig()) D.sent = 0;      /* the traps changed, so the old send is stale */
+    var left = dLeft(), budgetLine = left <= 0 ? T('budgetDone')
+      : left === 1 ? fmt(T('budgetHintOne'), { n2: budgetNow() })
+        : left === 2 ? fmt(T('budgetHintTwo'), { n2: budgetNow() })
+          : fmt(T('budgetHint'), { n: left, n2: budgetNow() });
+    if (D.carry > 0) budgetLine = fmt(T('carryHint'), { n: coinsText(D.carry) }) + '\n' + budgetLine;
+    q('#setup-hint').textContent = D.sent ? T('waitingHint') : budgetLine;
     var btn = q('#btn-share');
-    btn.disabled = false; btn.textContent = T('send');
+    btn.disabled = false;
+    btn.textContent = D.sent ? T('sendAgain') : T('send');
     var pal = q('#palette'), i, k, n;
     var html = '';
     for (i = 0; i < TRAP_TYPES.length; i++) {
@@ -1466,6 +1522,45 @@ function secText(n) {
       });
     }
     setupBoard.setTypedTraps(D.t, D.ty);
+    paintDoors(setupBoard);
+  }
+  /* the door counters: how many real traps sit in the first stretch of the corridor
+     that opens under that door. Traps only, never decoys, never a position. */
+  var DOOR_STRETCH = 4;
+  function doorCorridor(entryCell) {
+    var ex = entryCell % W, ey = Math.floor(entryCell / W), rs = corridorList(), i;
+    for (i = 0; i < rs.length; i++) {
+      var m0 = rs[i][0];
+      if (m0 % W === ex && Math.floor(m0 / W) === ey + 1) return i;
+    }
+    return -1;
+  }
+  function doorNumbers() {
+    var cells = entryCells(), nums = [], real = {}, i, k;
+    for (i = 0; i < cells.length; i++) nums.push(0);
+    if (!D || !D.t) return { cells: cells, nums: nums };
+    for (i = 0; i < D.t.length; i++) if (D.ty[i] !== DECOY) real[D.t[i]] = 1;
+    for (i = 0; i < cells.length; i++) {
+      var ci = doorCorridor(cells[i]);
+      if (ci < 0) continue;
+      var route = corridorList()[ci];
+      for (k = 0; k < route.length && k < DOOR_STRETCH; k++) if (real[route[k]]) nums[i]++;
+    }
+    return { cells: cells, nums: nums };
+  }
+  function paintDoors(board) {
+    if (!board) return;
+    if (!D || (D.ph !== 'set' && D.ph !== 'run')) { board.setDoorNums([], []); return; }
+    var d = doorNumbers();
+    board.setDoorNums(d.cells, d.nums);
+  }
+  function corridorsUsed(cells) {
+    var used = {}, i, rs;
+    for (i = 0; i < cells.length; i++) {
+      rs = cellRoutes(cells[i]);
+      if (rs.length === 1) used[rs[0]] = 1;
+    }
+    return Object.keys(used).length;
   }
   function realTraps() {
     var out = [], i;
@@ -1513,24 +1608,30 @@ function secText(n) {
       else if (cellRoutes(c).length > 1) problem = 'sharedCell';
     } else {
       problem = trapProblem(realTraps().concat([c]));
+      if (!problem && corridorsUsed(realTraps().concat([c])) >= corridorList().length) problem = 'keepOneFree';
     }
     if (problem) { sfx.bump(); toast(T(problem), 2000); return; }
     D.t.push(c); D.ty.push(D_SEL); sfx.pop();
     addDecoyFor();
     paintDuelSetup();
   }
+  function trapSig() { return D.t.join(',') + '|' + D.ty.join(','); }
   function duelSend() {
     if (!realTraps().length) { sfx.bump(); toast(T('duelNeedTrap'), 2200); return; }
-    if (D && D.ai) { D.ph = 'run'; aiRunStart(); return; }
-    var next = { r: D.r, w: D.w, t: D.t, ty: D.ty, e: D.e, ph: 'run', p: -1 };
+    if (D && D.ai) { D.humanBank = Math.max(0, Math.min(2, dLeft())); D.ph = 'run'; aiRunStart(); return; }
+    var next = { r: D.r, w: D.w, t: D.t, ty: D.ty, e: D.e, ph: 'run', p: -1, c: D.carry || 0 };
     var link = dLink(next);
+    D.sent = 1; D.sentSig = trapSig();
+    paintDuelSetup();
     openSheet({
       icon: 'devil', title: T('challengeTitle'),
       text: fmt(T('duelSendText'), { marks: marksText(D.t.length) }),
       link: link,
       actions: [
         { label: T('sendWa'), kind: 'wa', href: waHref(fmt(T('waDuel'), { marks: marksText(D.t.length) }) + '\n' + link) },
-        { label: T('copy'), kind: 'ghost', onClick: function (e) { copyText(link, e.currentTarget); } }
+        { label: T('copy'), kind: 'ghost', onClick: function (e) { copyText(link, e.currentTarget); } },
+        { label: T('tryIt'), kind: 'soft', href: link, sameTab: true },
+        { label: T('close'), kind: 'ghost', onClick: function () { closeSheet(); } }
       ]
     });
   }
@@ -1585,8 +1686,10 @@ function secText(n) {
     D.w[humanWon ? 0 : 1]++;
     var mine = D.w[0], theirs = D.w[1];
     var over = mine >= DUEL_WIN || theirs >= DUEL_WIN;
-    var next = { r: D.r + 1, w: [theirs, mine], t: [], ty: [], e: Math.floor(Math.random() * entryCells().length), ph: 'set', p: -1 };
+    var banked = Math.max(0, Math.min(2, budgetNow() - dUsed()));   /* what the setter did not spend rides on */
+    var next = { r: D.r + 1, w: [theirs, mine], t: [], ty: [], e: Math.floor(Math.random() * entryCells().length), ph: 'set', p: -1, c: banked };
     var link = dLink(next);
+    var freshLink = over ? dLink(freshDuel()) : '';   /* a new match, for the rematch and the send on the same sheet */
     var acts;
     if (D.ai) {
       if (over) {
@@ -1607,9 +1710,12 @@ function secText(n) {
     }
     if (over) {
       acts = [
-        { label: T('rematch'), kind: 'primary', onClick: function () { closeSheet(); nav(dLink(freshDuel()).split('#')[1]); } },
-        { label: T('close'), kind: 'ghost', onClick: function () { closeSheet(); } }
+        { label: T('rematch'), kind: 'primary', onClick: function () { closeSheet(); nav(freshLink.split('#')[1]); } },
+        { label: T('sendChallenge'), kind: 'wa', href: waHref(T('waRematch') + '\n' + freshLink) },
+        { label: T('copy'), kind: 'ghost', onClick: function (e) { copyText(freshLink, e.currentTarget); } },
+        { label: T('close'), kind: 'soft', onClick: function () { closeSheet(); } }
       ];
+      next = null;
     } else {
       acts = [
         { label: T('sendTurn'), kind: 'primary', href: waHref(T('sendTurn') + '\n' + link) },
@@ -1621,7 +1727,7 @@ function secText(n) {
       icon: over ? (mine >= DUEL_WIN ? 'trophy' : 'burst') : (won ? 'trophy' : 'laugh'),
       title: over ? (mine >= DUEL_WIN ? T('matchWin') : T('matchLose')) : (won ? T('roundWinRunner') : T('roundWinSetter')),
       text: fmt(T('scoreLine'), { a: mine, b: theirs }),
-      link: over ? '' : link,
+      link: over ? (D.ai ? '' : freshLink) : link,
       actions: acts
     });
   }
@@ -1844,8 +1950,10 @@ function secText(n) {
       setTimeout(function () {
         if (P.lives <= 0) { lose('traps'); return; }
         P.pos = START; P.moves = [];
-        playBoard.setToken(START, false); playBoard.setTokenVisible(true); playBoard.clearTrail();
+        playBoard.setTokenVisible(true);
+        playBoard.returnToken(START);
         playBoard.setFog(START, VISION);
+        setTimeout(function () { playBoard.clearTrail(); }, 500);
         P.locked = false; resumeClock();
       }, 1150);
     }
@@ -1873,6 +1981,9 @@ function secText(n) {
     playBoard.clearTrail();
     playBoard.setMarks(D && D.ph === 'run' ? D.t : [], D && D.ty);
     playBoard.setFog(D && D.ph === 'run' ? START : null, VISION);
+    paintDoors(playBoard);
+    var hintEl = q('#scr-play .foot .hint');
+    if (hintEl) hintEl.textContent = (D && D.ph === 'run' && D.runner !== 'ai') ? T('doorHint') : T('playHint');
     playBoard.svg.classList.remove('moved');
     paintTime(TIME);
     q('#timer-pill').classList.remove('warn');
@@ -1921,6 +2032,7 @@ function secText(n) {
   function resumeClock() { if (P.running && !P.locked && !P.over && !P.timer && P.time > 0) startClock(); }
 
   function tapCell(c) {
+    if (D && D.ph === 'run' && D.runner === 'ai') return;   /* the computer drives its own run */
     if (DECLARE.on) { declareResolve(c); return; }
     if (P.locked || P.over) return;
     var x = c % W, y = Math.floor(c / W), px = P.pos % W, py = Math.floor(P.pos / W);
@@ -1928,10 +2040,16 @@ function secText(n) {
     var di = x > px ? 1 : x < px ? 3 : (y > py ? 2 : 0);
     tryMove(di);
   }
-  function tryMove(di) {
+  function tryMove(di, auto) {
+    if (!auto && D && D.ph === 'run' && D.runner === 'ai') return;   /* the human cannot drive the computer's run */
     if (P.locked || P.over) return;
     if (!canMove(P.pos, di)) { sfx.bump(); return; }
-    if (!P.started) { P.started = true; P.running = true; startClock(); }
+    if (!P.started) {
+      P.started = true; P.running = true; startClock();
+      playBoard.setDoorNums([], []);                     /* the numbers are a pre-run deduction */
+      var h0 = q('#scr-play .foot .hint');
+      if (h0 && D && D.ph === 'run') h0.textContent = T('playHint');
+    }
     P.pos = nb(P.pos, di);
     P.moves.push(di);
     playBoard.setToken(P.pos, true);
@@ -1971,8 +2089,11 @@ function secText(n) {
     setTimeout(function () {
       if (P.lives <= 0) { lose('traps'); return; }
       P.pos = START; P.moves = [];
-      playBoard.setToken(START, false); playBoard.setTokenVisible(true); playBoard.clearTrail();
+      playBoard.setTokenVisible(true);
+      playBoard.returnToken(START);
       if (D && D.ph === 'run') playBoard.setFog(START, VISION);
+      toast(T('fallBack'), 1200);
+      setTimeout(function () { playBoard.clearTrail(); }, 500);
       P.locked = false; resumeClock();
     }, 1150);
   }
@@ -2136,6 +2257,7 @@ function secText(n) {
       q('#mute-ic').innerHTML = icon(muted ? 'soundOff' : 'soundOn');
       if (!muted) sfx.pop();
     });
+    q('#btn-help').addEventListener('click', function () { sfx.pop(); showIntro(); });
     q('#lang-chip').addEventListener('click', openLangSheet);
     q('#sheet').addEventListener('click', function (e) { if (e.target === q('#sheet')) closeSheet(); });
     var adPreview = new URLSearchParams((location.hash + '&' + location.search).replace(/^#/, ''));
