@@ -318,8 +318,10 @@ var I18N = {
     fine: 'بلا تحميل · بلا حساب · كولشي فالرابط',
     setupTitle: 'حط 3 فخاخ',
     setupSub: 'خبّيهم فالمتاهة. صاحبك غادي يدوز من هنا.',
-    setupHint: 'تقرق على البلاصة فين بغيتي تحط الفخ. باقي ليك {n}.',
+    setupHint: 'حط فخ فكل طريق: 3 طرق و3 فخاخ. ولا صيفط وخلي اللعبة توزعهم.',
+    setupHintLeft: 'باقي {n} طرق بلا فخ. ولا صيفط وخلي اللعبة تكملهم.',
     setupReady: 'التحدي واجد. صيفطو لصاحبك.',
+    trapsFilled: 'اللعبة وزعات الفخاخ اللي باقية.',
     clear: 'مسح',
     send: 'صيفط التحدي',
     playTitle: 'وصل للراية',
@@ -331,7 +333,10 @@ var I18N = {
     maxTraps: 'عندك غير 3 فخاخ',
     badLink: 'الرابط ماشي صحيح',
     rowBlocked: 'ما تقدرش تسد الطريق كاملة. حيّد فخ من هاد الصف.',
-    pathBlocked: 'هاد الفخ كيسد الطريق للراية. بدلو ببلاصة أخرى.',
+    corridorTaken: 'هاد الطريق فيه فخ. كل طريق فيه فخ وحد.',
+    sharedCell: 'هاد البلاصة كتجمع الطرق. حط الفخ فوسط طريق وحد.',
+    offRoute: 'الفخ خاصو يكون فطريق كيودي للراية.',
+    pathBlocked: 'هاد الفخ كيسد آخر طريق للراية. بدلو ببلاصة أخرى.',
     winTitle: 'وصلت!',
     winText: 'باقي ليك {secs}.',
     winFalls: ' وطاح ليك {times}.',
@@ -375,8 +380,10 @@ var I18N = {
     fine: 'No download · No account · Everything in the link',
     setupTitle: 'Hide 3 traps',
     setupSub: 'Hide them in the maze. Your friend walks right through here.',
-    setupHint: 'Tap a tile to place a trap. {n} left.',
+    setupHint: 'One trap per corridor: 3 corridors, 3 traps. Or send it and let the game place them.',
+    setupHintLeft: '{n} corridors left. Or send it and let the game fill them in.',
     setupReady: 'The challenge is ready. Send it to your friend.',
+    trapsFilled: 'The game spread the traps you left.',
     clear: 'Clear',
     send: 'Send challenge',
     playTitle: 'Reach the flag',
@@ -388,7 +395,10 @@ var I18N = {
     maxTraps: 'You only have 3 traps',
     badLink: 'That link is broken',
     rowBlocked: "You can't block a whole row. Remove a trap from this row.",
-    pathBlocked: "That trap cuts the only way to the flag. Put it somewhere else.",
+    corridorTaken: 'This corridor already has a trap. One per corridor.',
+    sharedCell: 'That tile is shared by corridors. Put the trap inside one corridor.',
+    offRoute: 'A trap has to sit on a way to the flag.',
+    pathBlocked: "That trap cuts the last way to the flag. Put it somewhere else.",
     winTitle: 'You made it!',
     winText: '{secs} to spare.',
     winFalls: ' You fell {times}.',
@@ -432,8 +442,10 @@ var I18N = {
     fine: 'Sans téléchargement · Sans compte · Tout dans le lien',
     setupTitle: 'Cache 3 pièges',
     setupSub: 'Cache-les dans le labyrinthe. Ton ami va passer par ici.',
-    setupHint: 'Touche une case pour poser un piège. {n} restant(s).',
+    setupHint: 'Un piège par couloir : 3 couloirs, 3 pièges. Ou envoie et laisse le jeu les poser.',
+    setupHintLeft: 'Encore {n} couloirs. Ou envoie et laisse le jeu les compléter.',
     setupReady: 'Le défi est prêt. Envoie-le à ton ami.',
+    trapsFilled: 'Le jeu a réparti les pièges restants.',
     clear: 'Effacer',
     send: 'Envoyer le défi',
     playTitle: 'Atteins le drapeau',
@@ -445,7 +457,10 @@ var I18N = {
     maxTraps: "Tu n'as que 3 pièges",
     badLink: 'Ce lien est cassé',
     rowBlocked: "Tu ne peux pas bloquer une ligne entière. Retire un piège de cette ligne.",
-    pathBlocked: "Ce piège coupe le seul chemin vers le drapeau. Mets-le ailleurs.",
+    corridorTaken: 'Ce couloir a déjà un piège. Un seul par couloir.',
+    sharedCell: 'Cette case est partagée par plusieurs couloirs. Pose le piège dans un seul couloir.',
+    offRoute: 'Un piège doit être sur un chemin vers le drapeau.',
+    pathBlocked: "Ce piège coupe le dernier chemin vers le drapeau. Mets-le ailleurs.",
     winTitle: 'Réussi !',
     winText: 'Il te reste {secs}.',
     winFalls: ' Tu es tombé {times}.',
@@ -489,8 +504,10 @@ var I18N = {
     fine: 'Sin descargas · Sin cuenta · Todo en el enlace',
     setupTitle: 'Esconde 3 trampas',
     setupSub: 'Escóndelas en el laberinto. Tu amigo va a pasar por aquí.',
-    setupHint: 'Toca una casilla para poner una trampa. Quedan {n}.',
+    setupHint: 'Una trampa por pasillo: 3 pasillos, 3 trampas. O envía y deja que el juego las ponga.',
+    setupHintLeft: 'Quedan {n} pasillos. O envía y deja que el juego las complete.',
     setupReady: 'El reto está listo. Mándaselo a tu amigo.',
+    trapsFilled: 'El juego repartió las trampas que faltaban.',
     clear: 'Borrar',
     send: 'Enviar reto',
     playTitle: 'Llega a la meta',
@@ -502,7 +519,10 @@ var I18N = {
     maxTraps: 'Solo tienes 3 trampas',
     badLink: 'Ese enlace está roto',
     rowBlocked: 'No puedes bloquear una fila entera. Quita una trampa de esa fila.',
-    pathBlocked: 'Esa trampa corta el único camino a la meta. Ponla en otro sitio.',
+    corridorTaken: 'Este pasillo ya tiene una trampa. Una por pasillo.',
+    sharedCell: 'Esa casilla es compartida por varios pasillos. Pon la trampa dentro de un pasillo.',
+    offRoute: 'La trampa tiene que estar en un camino a la meta.',
+    pathBlocked: 'Esa trampa corta el último camino a la meta. Ponla en otro sitio.',
     winTitle: '¡Llegaste!',
     winText: 'Te quedan {secs}.',
     winFalls: ' Caíste {times}.',
@@ -564,13 +584,17 @@ function secText(n) {
   /* ============ maze data ============ */
   var W = 6, H = 8, N = W * H;
   /* walls bitmask: 1=N 2=E 4=S 8=W. Layouts are data: add an entry here and it ships.
-     Every layout is braided (loops, not one corridor) so 3 traps can never wall off the flag. */
+     't' is the default board: exactly three routes from the start to the flag, plus
+     dead-end stubs, so the friend always has a real choice and 3 traps can never
+     close the board. The other ids are kept for later; the setter starts on 't'. */
   var MAZES = [
+    { id: 't', walls: [9,5,5,5,3,11,10,9,1,1,0,6,10,10,10,10,8,3,10,10,14,10,14,10,10,8,3,10,9,2,10,14,10,10,10,10,10,9,6,14,10,10,12,4,5,5,6,14] },
     { id: 'a', walls: [9,5,3,13,1,3,10,13,4,1,6,10,12,3,9,0,5,6,9,6,8,0,1,3,12,1,0,6,10,14,9,6,12,3,8,3,10,9,3,10,14,10,12,6,12,4,5,6] },
     { id: 'b', walls: [9,5,3,9,1,7,12,3,12,6,12,3,9,2,9,5,3,10,8,6,10,9,4,6,8,5,6,8,1,3,10,9,1,6,10,10,8,6,12,3,12,2,12,5,5,4,5,6] },
     { id: 'c', walls: [9,3,9,3,9,3,8,4,6,10,12,2,12,5,3,8,5,2,9,1,6,12,5,2,8,6,9,5,5,6,12,3,8,5,5,3,9,6,12,5,7,10,12,5,5,5,5,6] },
     { id: 'd', walls: [9,1,1,5,5,7,8,6,12,1,5,3,10,9,3,12,3,10,12,6,12,3,12,2,11,9,3,10,9,6,10,10,12,6,12,3,10,10,9,3,9,2,12,4,6,12,4,6] }
   ];
+  var LEGACY_MAZE_ID = 'a';   /* links shared before layouts existed have no m= */
   var MZ = MAZES[0], WALLS = MZ.walls;
   function setMaze(id) {
     var i, found = null;
@@ -579,9 +603,11 @@ function secText(n) {
     MZ = found; WALLS = found.walls;
   }
   function mazeIdFromHash(v) {
+    if (!v) return LEGACY_MAZE_ID;
     for (var i = 0; i < MAZES.length; i++) if (MAZES[i].id === v) return v;
     return MAZES[0].id;
   }
+  function startMazeId() { return MAZES[0].id; }
   function randomMazeId() { return MAZES[Math.floor(Math.random() * MAZES.length)].id; }
   var START = 5, END = 42, TRAP_MAX = 3, TIME = 30, LIVES = 3;
   var DIRS = [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]];
@@ -1014,20 +1040,6 @@ function secText(n) {
     paintSetup();
     show('setup');
   }
-  function pathClear(traps) {
-    var seen = {}, qq = [START]; seen[START] = 1;
-    while (qq.length) {
-      var cur = qq.shift();
-      if (cur === END) return true;
-      for (var d = 0; d < 4; d++) {
-        if (!canMove(cur, d)) continue;
-        var n = nb(cur, d);
-        if (seen[n] || traps.indexOf(n) >= 0) continue;
-        seen[n] = 1; qq.push(n);
-      }
-    }
-    return false;
-  }
   function rowBlocked(traps) {
     for (var y = 0; y < H; y++) {
       var full = true;
@@ -1036,9 +1048,19 @@ function secText(n) {
     }
     return false;
   }
+  /* placement rules: one trap per corridor, no full row, and the friend must always
+     be able to get through - a trap is spent after the first fall, so one trap on a
+     corridor costs one attempt and never closes the board. */
   function trapProblem(traps) {
     if (rowBlocked(traps)) return 'rowBlocked';
-    if (!pathClear(traps)) return 'pathBlocked';
+    var used = {}, i, j;
+    for (i = 0; i < traps.length; i++) {
+      var rs = cellRoutes(traps[i]);
+      if (!rs.length) return 'offRoute';
+      if (rs.length > 1) return 'sharedCell';
+      if (used[rs[0]]) return 'corridorTaken';
+      used[rs[0]] = 1;
+    }
     return '';
   }
   function toggleTrap(c) {
@@ -1059,23 +1081,106 @@ function secText(n) {
     var n = setup.traps.length;
     q('#trap-count').textContent = n;
     var btn = q('#btn-share');
-    btn.disabled = n < TRAP_MAX;
-    q('#setup-hint').textContent = n < TRAP_MAX ? fmt(T('setupHint'), { n: TRAP_MAX - n }) : T('setupReady');
+    btn.disabled = false;   /* sending always works: the game fills what you leave */
+    q('#setup-hint').textContent = n >= TRAP_MAX ? T('setupReady') : (n === 0 ? T('setupHint') : fmt(T('setupHintLeft'), { n: TRAP_MAX - n }));
+  }
+  /* every simple route from the start to the flag, cached per layout.
+     "corridor" in the placement rules below means one of these routes. */
+  var routesCache = { id: '', list: null };
+  function allRoutes() {
+    if (routesCache.id === MZ.id && routesCache.list) return routesCache.list;
+    var out = [], seen = {};
+    seen[START] = 1;
+    (function walk(c, path) {
+      if (out.length >= 12) return;
+      if (c === END) { out.push(path.slice()); return; }
+      for (var d = 0; d < 4; d++) {
+        if (!canMove(c, d)) continue;
+        var n = nb(c, d);
+        if (seen[n]) continue;
+        seen[n] = 1; path.push(n); walk(n, path); path.pop(); seen[n] = 0;
+      }
+    })(START, [START]);
+    routesCache = { id: MZ.id, list: out };
+    return out;
+  }
+  /* routes a cell belongs to. 0 = dead end, >1 = a cell shared by corridors */
+  function cellRoutes(c) {
+    var rs = allRoutes(), out = [];
+    for (var i = 0; i < rs.length; i++) if (rs[i].indexOf(c) >= 0) out.push(i);
+    return out;
+  }
+  function shuffled(arr) {
+    for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+    return arr;
+  }
+  /* the cells that belong to one corridor only: those are the ones a trap may sit on */
+  function corridorCells(routeIndex) {
+    var rs = allRoutes(), out = [], i, c;
+    for (i = 1; i < rs[routeIndex].length - 1; i++) {
+      c = rs[routeIndex][i];
+      if (c === START || c === END) continue;
+      if (cellRoutes(c).length === 1) out.push(c);
+    }
+    return out;
+  }
+  /* the game's own placement: exactly one trap on every corridor */
+  function randomTrapSet() {
+    var rs = allRoutes(), out = [], i;
+    for (i = 0; i < rs.length && out.length < TRAP_MAX; i++) {
+      var pool = corridorCells(i);
+      if (!pool.length) continue;
+      out.push(pool[Math.floor(Math.random() * pool.length)]);
+    }
+    return out;
+  }
+  /* top up whatever the setter left empty: one trap per corridor, never two */
+  function topUpTraps() {
+    if (setup.traps.length >= TRAP_MAX) return 0;
+    var added = 0, i, c;
+    var rs = allRoutes();
+    var taken = {};
+    for (i = 0; i < setup.traps.length; i++) {
+      var hit = cellRoutes(setup.traps[i]);
+      if (hit.length === 1) taken[hit[0]] = 1;
+    }
+    for (i = 0; i < rs.length && setup.traps.length < TRAP_MAX; i++) {
+      if (taken[i]) continue;
+      var pool = corridorCells(i).filter(function (x) { return setup.traps.indexOf(x) < 0; });
+      if (!pool.length) continue;
+      c = pool[Math.floor(Math.random() * pool.length)];
+      if (trapProblem(setup.traps.concat([c]))) continue;
+      setup.traps.push(c); added++;
+    }
+    if (setup.traps.length < TRAP_MAX) {           /* last resort: any cell the rules allow */
+      var rest = [];
+      for (i = 0; i < N; i++) if (i !== START && i !== END && setup.traps.indexOf(i) < 0) rest.push(i);
+      shuffled(rest);
+      for (i = 0; i < rest.length && setup.traps.length < TRAP_MAX; i++) {
+        if (trapProblem(setup.traps.concat([rest[i]]))) continue;
+        setup.traps.push(rest[i]); added++;
+      }
+    }
+    if (added) { setupBoard.setTraps(setup.traps); paintSetup(); }
+    return added;
   }
   function openChallengeShare() {
-    if (setup.traps.length < TRAP_MAX) return;
+    var added = topUpTraps();
     var link = linkPlay(setup.traps);
-    openSheet({
-      icon: 'devil',
-      title: T('challengeTitle'),
-      text: T('challengeText'),
-      link: link,
-      actions: [
-        { label: T('sendWa'), kind: 'wa', href: waHref(T('waChallenge') + '\n' + link) },
-        { label: T('copy'), kind: 'ghost', onClick: function (e) { copyText(link, e.currentTarget); } },
-        { label: T('tryIt'), kind: 'soft', href: link, sameTab: true }
-      ]
-    });
+    var show = function () {
+      openSheet({
+        icon: 'devil',
+        title: T('challengeTitle'),
+        text: T('challengeText'),
+        link: link,
+        actions: [
+          { label: T('sendWa'), kind: 'wa', href: waHref(T('waChallenge') + '\n' + link) },
+          { label: T('copy'), kind: 'ghost', onClick: function (e) { copyText(link, e.currentTarget); } },
+          { label: T('tryIt'), kind: 'soft', href: link, sameTab: true }
+        ]
+      });
+    };
+    if (added) { toast(T('trapsFilled'), 1300); setTimeout(show, 620); } else show();
   }
 
   /* ============ play ============ */
@@ -1197,7 +1302,7 @@ function secText(n) {
       ico = 'burst'; title = T('trapsTitle');
       text = T('trapsText');
     }
-    var acts = [{ label: T('yourTurn'), kind: 'primary', onClick: function () { closeSheet(); nav('#s&m=' + randomMazeId() + '&l=' + LANG); } }];
+    var acts = [{ label: T('yourTurn'), kind: 'primary', onClick: function () { closeSheet(); nav('#s&m=' + startMazeId() + '&l=' + LANG); } }];
     if (falls) acts.push({ label: T('sendFall'), kind: 'ghost', onClick: function () { closeSheet(); shareFall(P.falls[P.falls.length - 1]); } });
     acts.push({ label: T('retry'), kind: 'soft', onClick: function () { closeSheet(); resetPlay(P.traps); } });
     openSheet({ icon: ico, title: title, text: text, actions: acts });
@@ -1263,7 +1368,7 @@ function secText(n) {
           icon: 'laugh', title: T('laughTitle'),
           text: fmt(T('laughText'), { secs: secText(r.elapsed) }),
           actions: [
-            { label: T('yourTurn'), kind: 'primary', onClick: function () { closeSheet(); nav('#s&m=' + randomMazeId() + '&l=' + LANG); } },
+            { label: T('yourTurn'), kind: 'primary', onClick: function () { closeSheet(); nav('#s&m=' + startMazeId() + '&l=' + LANG); } },
             { label: T('replayAgain'), kind: 'ghost', onClick: function () { closeSheet(); startReplay(r); } }
           ]
         });
@@ -1300,7 +1405,7 @@ function secText(n) {
     q('#mute-ic').innerHTML = icon('soundOn');
     q('#timer-ic').innerHTML = icon('clock');
     q('#replay-ic').innerHTML = icon('play');
-    q('#btn-start').addEventListener('click', function () { sfx.pop(); nav('#s&m=' + randomMazeId() + '&l=' + LANG); });
+    q('#btn-start').addEventListener('click', function () { sfx.pop(); nav('#s&m=' + startMazeId() + '&l=' + LANG); });
     q('#btn-setup-back').addEventListener('click', function () { nav('#l=' + LANG); });
     q('#btn-clear').addEventListener('click', function () { setup.traps = []; setupBoard.setTraps([]); paintSetup(); sfx.bump(); });
     q('#btn-share').addEventListener('click', openChallengeShare);
