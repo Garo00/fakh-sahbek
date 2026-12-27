@@ -1306,6 +1306,7 @@ function secText(n) {
 
   /* ============ duel (strategy v0.1) ============ */
   var DUEL_BUDGET = 4, DUEL_POWER_COINS = 3, DUEL_WIN = 2;   /* traps stay armed all round, so the trapper covers 4 of 5 ways */
+  var MATCH_MIN_ROUNDS = 4;                                  /* set, run, set, run before anyone can win */
   var TRAP_TYPES = [
     { id: 'basic', cost: 1, key: 'trapBasic', icon: 'bomb' },
     { id: 'slow', cost: 2, key: 'trapSlow', icon: 'clock' },
@@ -1456,7 +1457,7 @@ function secText(n) {
     });
   }
   function startDuel(d) {
-    var ok = d && (d.ph === 'set' || d.ph === 'run') && d.r >= 1 && d.r <= 9 &&
+    var ok = d && (d.ph === 'set' || d.ph === 'run') && d.r >= 1 && d.r <= 30 &&
       Object.prototype.toString.call(d.t) === '[object Array]' && Object.prototype.toString.call(d.ty) === '[object Array]' &&
       Object.prototype.toString.call(d.w) === '[object Array]' && d.t.length === d.ty.length && d.t.length <= 8;
     if (!ok) { show('home'); toast(T('badLink')); return; }
@@ -1695,7 +1696,9 @@ function secText(n) {
     var humanWon = (D.runner === 'ai') ? !won : won;
     D.w[humanWon ? 0 : 1]++;
     var mine = D.w[0], theirs = D.w[1];
-    var over = mine >= DUEL_WIN || theirs >= DUEL_WIN;
+    /* four rounds, then a pair at a time: both players set twice and run twice before
+       anything is decided, and every decider is still one set each */
+    var over = D.r >= MATCH_MIN_ROUNDS && D.r % 2 === 0 && mine !== theirs;
     var banked = Math.max(0, Math.min(2, budgetNow() - dUsed()));   /* what the setter did not spend rides on */
     var next = { r: D.r + 1, w: [theirs, mine], t: [], ty: [], e: Math.floor(Math.random() * entryCells().length), ph: 'set', p: -1, c: banked };
     var link = dLink(next);
