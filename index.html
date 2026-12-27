@@ -336,6 +336,7 @@ var I18N = {
     corridorTaken: 'هاد الطريق فيه فخ. كل طريق فيه فخ وحد.',
     sharedCell: 'هاد البلاصة كتجمع الطرق. حط الفخ فوسط طريق وحد.',
     offRoute: 'الفخ خاصو يكون فطريق كيودي للراية.',
+    stripBlocked: 'هاد الشريط ممنوع على الفخاخ. حط الفخ فوسط ممر.',
     pathBlocked: 'هاد الفخ كيسد آخر طريق للراية. بدلو ببلاصة أخرى.',
     winTitle: 'وصلت!',
     winText: 'باقي ليك {secs}.',
@@ -398,6 +399,7 @@ var I18N = {
     corridorTaken: 'This corridor already has a trap. One per corridor.',
     sharedCell: 'That tile is shared by corridors. Put the trap inside one corridor.',
     offRoute: 'A trap has to sit on a way to the flag.',
+    stripBlocked: 'That strip is off limits for traps. Put the trap inside a corridor.',
     pathBlocked: "That trap cuts the last way to the flag. Put it somewhere else.",
     winTitle: 'You made it!',
     winText: '{secs} to spare.',
@@ -460,6 +462,7 @@ var I18N = {
     corridorTaken: 'Ce couloir a déjà un piège. Un seul par couloir.',
     sharedCell: 'Cette case est partagée par plusieurs couloirs. Pose le piège dans un seul couloir.',
     offRoute: 'Un piège doit être sur un chemin vers le drapeau.',
+    stripBlocked: 'Ce bandeau est interdit aux pièges. Pose le piège dans un couloir.',
     pathBlocked: "Ce piège coupe le dernier chemin vers le drapeau. Mets-le ailleurs.",
     winTitle: 'Réussi !',
     winText: 'Il te reste {secs}.',
@@ -522,6 +525,7 @@ var I18N = {
     corridorTaken: 'Este pasillo ya tiene una trampa. Una por pasillo.',
     sharedCell: 'Esa casilla es compartida por varios pasillos. Pon la trampa dentro de un pasillo.',
     offRoute: 'La trampa tiene que estar en un camino a la meta.',
+    stripBlocked: 'Esa franja no admite trampas. Pon la trampa dentro de un pasillo.',
     pathBlocked: 'Esa trampa corta el último camino a la meta. Ponla en otro sitio.',
     winTitle: '¡Llegaste!',
     winText: 'Te quedan {secs}.',
@@ -590,6 +594,8 @@ function secText(n) {
   var MAZES = [
     {
       id: 'n', w: 9, h: 13, start: 8, end: 108,
+      /* row 0 is the walk-in strip, row 12 the merge strip: never trappable */
+      noTrap: [0,1,2,3,4,5,6,7,8,108,109,110,111,112,113,114,115,116],
       walls: [9,1,1,1,1,1,1,1,3,10,14,10,14,10,10,10,14,10,12,3,10,9,6,10,10,9,6,9,6,10,8,3,14,10,8,3,10,9,6,10,10,9,6,10,10,10,12,3,14,10,8,3,14,10,12,3,10,9,6,10,10,9,6,9,6,10,8,3,14,10,8,3,10,9,6,10,10,9,6,10,10,10,8,3,10,10,8,3,10,10,10,10,10,10,10,10,10,10,10,10,14,10,14,10,14,10,14,10,12,5,4,5,4,5,4,5,6],
       corridors: [
         [9,18,19,28,27,36,45,54,55,64,63,72,81,90,99],
@@ -775,6 +781,7 @@ function secText(n) {
       '<linearGradient id="' + u + '-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d5d85"/><stop offset="1" stop-color="#33334d"/></linearGradient>' +
       '<linearGradient id="' + u + '-tok" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ff86"/><stop offset="1" stop-color="#8fdc00"/></linearGradient>' +
       '<filter id="' + u + '-glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+      '<pattern id="' + u + '-hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="16" stroke="#8e8ea8" stroke-opacity=".26" stroke-width="3.5"/></pattern>' +
       '</defs>' +
       '<rect x="0" y="0" width="' + (W * 100) + '" height="' + (H * 100) + '" rx="26" fill="url(#' + u + '-bg)"/>' +
       '<path d="' + d + '" fill="none" stroke="#08080f" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -784,6 +791,7 @@ function secText(n) {
       '<circle cx="' + cellX(START) + '" cy="' + cellY(START) + '" r="36" fill="none" stroke="#c8ff3d" stroke-opacity=".4" stroke-width="3" stroke-dasharray="7 7"/>' +
       '<g transform="translate(' + cellX(END) + ',' + cellY(END) + ')">' + cellIcon('flag', 74, 120) + '</g>' +
       '</g>' +
+      '<g class="no-trap"></g>' +
       '<g class="traps"></g><g class="fx"></g>' +
       '<g class="token">' +
       '<circle class="pulse-ring" r="34" fill="none" stroke="#c8ff3d" stroke-width="2.5"/>' +
@@ -829,6 +837,15 @@ function secText(n) {
   Board.prototype.pushTrail = function (cell) {
     this.trailCells.push(cell);
     this.trail.setAttribute('points', this.trailCells.map(function (c) { return cellX(c) + ',' + cellY(c); }).join(' '));
+  };
+  Board.prototype.setNoTrap = function (cells) {
+    var layer = q('.no-trap', this.svg);
+    if (!layer) return;
+    var u = this.u;
+    layer.innerHTML = (cells || []).map(function (c) {
+      return '<rect x="' + ((c % W) * 100 + 6) + '" y="' + (Math.floor(c / W) * 100 + 6) + '" width="88" height="88" rx="14" ' +
+        'fill="url(#' + u + '-hatch)" stroke="#8e8ea8" stroke-opacity=".35" stroke-width="2" stroke-dasharray="9 7"/>';
+    }).join('');
   };
   Board.prototype.setTraps = function (cells) {
     this.trapsLayer.innerHTML = cells.map(function (c) {
@@ -1060,6 +1077,7 @@ function secText(n) {
       });
     }
     setupBoard.setMaze(MZ.id);
+    setupBoard.setNoTrap(noTrapCells());
     setupBoard.clearFx();
     setupBoard.setTraps(setup.traps);
     paintSetup();
@@ -1078,8 +1096,9 @@ function secText(n) {
      corridor costs one attempt and never closes the board. */
   function trapProblem(traps) {
     if (rowBlocked(traps)) return 'rowBlocked';
-    var used = {}, i, j;
+    var off = noTrapCells(), used = {}, i, j;
     for (i = 0; i < traps.length; i++) {
+      if (off.indexOf(traps[i]) >= 0) return 'stripBlocked';
       var rs = cellRoutes(traps[i]);
       if (!rs.length) return 'offRoute';
       if (rs.length > 1) return 'sharedCell';
@@ -1088,8 +1107,16 @@ function secText(n) {
     }
     return '';
   }
+  /* the cells a trap may never sit on: the walk-in strip, the merge strip and the flag.
+     Marked on screen so the setter does not even try. */
+  function noTrapCells() {
+    if (MZ.noTrap) return MZ.noTrap;
+    var out = [];
+    for (var c = 0; c < N; c++) if (c === START || c === END || cellRoutes(c).length !== 1) out.push(c);
+    return out;
+  }
   function toggleTrap(c) {
-    if (c === START || c === END) { sfx.bump(); toast(T('invalidCell')); return; }
+    if (c === START || c === END) { sfx.bump(); toast(T('stripBlocked'), 2000); return; }
     var i = setup.traps.indexOf(c);
     if (i >= 0) setup.traps.splice(i, 1);
     else {
@@ -1459,7 +1486,7 @@ function secText(n) {
 
   /* read-only introspection used by the test harness and by post-deploy checks */
   window.FAKH = {
-    maze: function () { return { id: MZ.id, walls: WALLS.slice(), w: W, h: H, start: START, end: END, corridors: corridorList().map(function (c) { return c.slice(); }) }; },
+    maze: function () { return { id: MZ.id, walls: WALLS.slice(), w: W, h: H, start: START, end: END, corridors: corridorList().map(function (c) { return c.slice(); }), noTrap: noTrapCells().slice() }; },
     mazeIds: function () { return MAZES.map(function (m) { return m.id; }); },
     start: START, end: END, w: W, h: H, trapMax: function () { return TRAP_MAX; },
     traps: function () { return setup.traps.slice(); }
