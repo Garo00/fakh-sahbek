@@ -402,7 +402,10 @@ var I18N = {
     duelRunSub: '{traps} فخاخ مستنياك. {lives} محاولات و{secs} ثانية.',
     duelSendText: 'وزّعت {n} فخاخ. ابعت اللينك لصاحبك وخلّيه يجري.',
     waDuel: 'وزّعت لك {n} فخاخ 😈 تعالى جرّب توصل للعلم',
-    budgetHint: 'باقي عندك {n} عملات. فخ واحد لكل طريق.',
+    budgetHint: 'باقي عندك {n} عملات من {n2}. الطريق اللي تسيبه فاضي هو تخمين صاحبك.',
+    budgetHintOne: 'باقي عندك عملة واحدة من {n2}. الطريق اللي تسيبه فاضي هو تخمين صاحبك.',
+    budgetHintTwo: 'باقي عندك عملتان من {n2}. الطريق اللي تسيبه فاضي هو تخمين صاحبك.',
+    budgetDone: 'وزّعت كل عملاتك. الطريق الفاضي هو تخمين صاحبك. ابعت التحدي.',
     noCoins: 'ميزانيتك خلصت',
     trapBasic: 'فخ عادي',
     trapSlow: 'فخ بطيء',
@@ -1373,7 +1376,11 @@ function secText(n) {
     q('#trap-total').textContent = ' / ' + DUEL_BUDGET;
     q('#duel-pill').textContent = fmt(T('duelRound'), { n: D.r }) + ' · ' + ltr(D.w[0] + ' - ' + D.w[1]);
     q('#setup-entries').textContent = fmt(T('entriesHint'), { ways: entryCells().length });
-    q('#setup-hint').textContent = fmt(T('budgetHint'), { n: dLeft() });
+    var left = dLeft();
+    q('#setup-hint').textContent = left <= 0 ? T('budgetDone')
+      : left === 1 ? fmt(T('budgetHintOne'), { n2: DUEL_BUDGET })
+        : left === 2 ? fmt(T('budgetHintTwo'), { n2: DUEL_BUDGET })
+          : fmt(T('budgetHint'), { n: left, n2: DUEL_BUDGET });
     var btn = q('#btn-share');
     btn.disabled = false; btn.textContent = T('send');
     var pal = q('#palette'), i, k, n;
@@ -1577,6 +1584,7 @@ function secText(n) {
     paintSetup();
   }
   function paintSetup() {
+    if (D && D.ph === 'set') { paintDuelSetup(); return; }   /* the duel screen counts coins, not corridors */
     var n = setup.traps.length;
     q('#trap-count').textContent = n;
     var total = q('#trap-total');
