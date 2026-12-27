@@ -417,7 +417,7 @@ var I18N = {
     roundWinSetter: 'ما وصلش! الجولة للصيّاد',
     matchWin: 'كسبت المباراة!',
     matchLose: 'خسرت المباراة',
-    scoreLine: 'النتيجة {a} - {b}',
+    scoreLine: 'أنت {a} · صاحبك {b}',
     sendTurn: 'ابعت الدور لصاحبك',
     rematch: 'مباراة جديدة',
     close: 'تمام',
@@ -1119,7 +1119,7 @@ function secText(n) {
   }
 
   /* ============ links ============ */
-  function baseURL() { return location.origin + location.pathname; }
+  function baseURL() { return location.href.split('#')[0].split('?')[0]; }   /* the exact page he is on, https on the deployed copy */
   function trapsStr(traps) { return traps.map(function (c) { return c.toString(36); }).join('-'); }
   function linkPlay(traps) { return baseURL() + '#p=' + trapsStr(traps) + '&m=' + MZ.id + '&st=' + START_ENTRY + '&l=' + LANG; }
   function linkReplay(f, traps) {
@@ -1215,6 +1215,7 @@ function secText(n) {
     } catch (e) { return null; }
   }
   function dLink(o) { return baseURL() + '#d=' + dEnc(o) + '&m=' + MZ.id; }
+  function ltr(x) { return '\u2066' + x + '\u2069'; }   /* keep "1 - 0" in that order inside right-to-left text */
   function dUsed() { var s = 0, i; for (i = 0; i < D.ty.length; i++) s += TRAP_TYPES[D.ty[i] || 0].cost; return s; }
   function dLeft() { return DUEL_BUDGET - dUsed(); }
   function freshDuel() { return { r: 1, w: [0, 0], t: [], ty: [], e: Math.floor(Math.random() * 3), ph: 'set', p: -1 }; }
@@ -1255,7 +1256,7 @@ function secText(n) {
     q('#setup-title').textContent = T('duelSetupTitle');
     q('#trap-count').textContent = dUsed();
     q('#trap-total').textContent = ' / ' + DUEL_BUDGET;
-    q('#duel-pill').textContent = fmt(T('duelRound'), { n: D.r }) + ' · ' + D.w[0] + ' - ' + D.w[1];
+    q('#duel-pill').textContent = fmt(T('duelRound'), { n: D.r }) + ' · ' + ltr(D.w[0] + ' - ' + D.w[1]);
     q('#setup-entries').textContent = fmt(T('entriesHint'), { ways: entryCells().length });
     q('#setup-hint').textContent = fmt(T('budgetHint'), { n: dLeft() });
     var btn = q('#btn-share');
@@ -1306,7 +1307,7 @@ function secText(n) {
     D_SHIELD = false;
     resetPlay(D.t);
     q('#duel-score').hidden = false;
-    q('#duel-score').textContent = fmt(T('duelRound'), { n: D.r }) + ' · ' + D.w[0] + ' - ' + D.w[1];
+    q('#duel-score').textContent = fmt(T('duelRound'), { n: D.r }) + ' · ' + ltr(D.w[0] + ' - ' + D.w[1]);
     q('#scr-play h1').textContent = T('duelRunTitle');
     q('#scr-play .sub').textContent = fmt(T('duelRunSub'), { traps: D.t.length, lives: LIVES, secs: TIME });
     askPower();
