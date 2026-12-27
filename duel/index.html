@@ -283,6 +283,7 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
 </div>
 
 <style>
+[hidden]{display:none!important}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:45;opacity:0;background:radial-gradient(circle at 50% 45%,rgba(255,77,94,.55),rgba(255,77,94,0) 65%)}
 #flash.on{animation:flashfade .55s ease-out}
 @keyframes flashfade{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
@@ -369,7 +370,7 @@ var I18N = {
     timeTitle: 'انتهى الوقت',
     timeText: 'لم تصل إلى العلم في {secs} ثانية.',
     timeTextFalls: 'وقعت {times}، ولم تصل إلى العلم.',
-    trapsTitle: '{lives} فخاخ!',
+    trapsTitle: 'خلصت محاولاتك!',
     trapsText: 'وقعت {lives} مرات. فخاخ صاحبك هزمتك.',
     yourTurn: 'انتقم',
     sendFall: 'أرسل له المشهد',
@@ -401,9 +402,9 @@ var I18N = {
     duelRound: 'الجولة {n}',
     duelSetupTitle: 'وزّع فخاخك',
     duelRunTitle: 'اوصل إلى العلم',
-    duelRunSub: '{traps} فخاخ مستنياك. {lives} محاولات و{secs} ثانية.',
-    duelSendText: 'وزّعت {n} فخاخ. ابعت اللينك لصاحبك وخلّيه يجري.',
-    waDuel: 'وزّعت لك {n} فخاخ 😈 تعالى جرّب توصل للعلم',
+    duelRunSub: 'المتاهة فيها {marks}. {lives} محاولات و{secs} ثانية.',
+    duelSendText: 'المتاهة فيها {marks}. ابعت اللينك لصاحبك وخلّيه يجري.',
+    waDuel: 'حطيت لك {marks} 😈 تعالى جرّب توصل للعلم',
     budgetHint: 'باقي عندك {n} عملات من {n2}. الطريق اللي تسيبه فاضي هو تخمين صاحبك.',
     budgetHintOne: 'باقي عندك عملة واحدة من {n2}. الطريق اللي تسيبه فاضي هو تخمين صاحبك.',
     budgetHintTwo: 'باقي عندك عملتان من {n2}. الطريق اللي تسيبه فاضي هو تخمين صاحبك.',
@@ -425,8 +426,11 @@ var I18N = {
     declareWrong: 'صرّحت غلط! دي أثر كاذب. خسرت محاولة.',
     declareUsed: 'صرّحت مرة واحدة فالجولة.',
     declareFar: 'العلامة دي بعيدة. اقرب منها الأول.',
+    declareNoMark: 'مفيش علامة هنا. دوس على علامة قريبة منك.',
+    declareOff: 'اتلغى التصريح. كمّل جريك.',
+    duelNeedTrap: 'حط فخ واحد على الأقل قبل ما تبعت التحدي.',
     powerTitle: 'اختار قوتك',
-    powerText: 'عندك {n} عملات للقوة. واحدة بس قبل ما تجري.',
+    powerText: 'قوة واحدة بس، وقبل ما تجري.',
     powerTime: '+5 ثواني',
     powerLife: 'محاولة رابعة',
     powerReveal: 'اكشف فخ',
@@ -662,6 +666,12 @@ function timesText(n) {
   if (LANG === 'fr') return n === 1 ? 'une fois' : n + ' fois';
   if (LANG === 'es') return n === 1 ? 'una vez' : n + ' veces';
   return n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times';
+}
+function marksText(n) {
+  if (LANG === 'ar') return n === 1 ? 'علامة واحدة' : n === 2 ? 'علامتين' : (n <= 10 ? n + ' علامات' : n + ' علامة');
+  if (LANG === 'fr') return n === 1 ? 'une marque' : n + ' marques';
+  if (LANG === 'es') return n === 1 ? 'una marca' : n + ' marcas';
+  return n === 1 ? 'one mark' : n + ' marks';
 }
 function secText(n) {
   if (LANG === 'ar') return n === 1 ? 'ثانية واحدة' : n === 2 ? 'ثانيتين' : (n <= 10 ? n + ' ثواني' : n + ' ثانية');
@@ -1361,7 +1371,7 @@ function secText(n) {
     q('#duel-score').hidden = false;
     q('#duel-score').textContent = fmt(T('duelRound'), { n: D.r }) + ' · ' + ltr(D.w[0] + ' - ' + D.w[1]);
     q('#scr-play h1').textContent = T('duelRunTitle');
-    q('#scr-play .sub').textContent = fmt(T('duelRunSub'), { traps: D.t.length, lives: LIVES, secs: TIME });
+    q('#scr-play .sub').textContent = fmt(T('duelRunSub'), { marks: marksText(D.t.length), lives: LIVES, secs: TIME });
     if (D.r > 1 && DUEL_POWER_COINS >= 3) { D.p = 3; D_SHIELD = true; }   /* first round is the gentle one */
     toast(T('aiTurn'), 1400);
     clearTimeout(AI.timer);
@@ -1486,7 +1496,11 @@ function secText(n) {
     if (i >= 0) {
       if (D.ty[i] === DECOY) { sfx.bump(); toast(T('decoyOne'), 1800); return; }
       D.t.splice(i, 1); D.ty.splice(i, 1);
-      if (D.ty[i] === DECOY) { D.t.splice(i, 1); D.ty.splice(i, 1); }   /* its decoy goes with it */
+      /* its decoy goes with it: one decoy per real trap, whichever slot it sits in */
+      if (decoyCount() > realTraps().length) {
+        var j = D.ty.indexOf(DECOY);
+        if (j >= 0) { D.t.splice(j, 1); D.ty.splice(j, 1); }
+      }
       sfx.bump(); paintDuelSetup(); return;
     }
     if (TRAP_TYPES[D_SEL].cost > dLeft()) { sfx.bump(); toast(T('noCoins')); return; }
@@ -1506,15 +1520,16 @@ function secText(n) {
     paintDuelSetup();
   }
   function duelSend() {
+    if (!realTraps().length) { sfx.bump(); toast(T('duelNeedTrap'), 2200); return; }
     if (D && D.ai) { D.ph = 'run'; aiRunStart(); return; }
     var next = { r: D.r, w: D.w, t: D.t, ty: D.ty, e: D.e, ph: 'run', p: -1 };
     var link = dLink(next);
     openSheet({
       icon: 'devil', title: T('challengeTitle'),
-      text: fmt(T('duelSendText'), { n: D.t.length }),
+      text: fmt(T('duelSendText'), { marks: marksText(D.t.length) }),
       link: link,
       actions: [
-        { label: T('sendWa'), kind: 'wa', href: waHref(fmt(T('waDuel'), { n: D.t.length }) + '\n' + link) },
+        { label: T('sendWa'), kind: 'wa', href: waHref(fmt(T('waDuel'), { marks: marksText(D.t.length) }) + '\n' + link) },
         { label: T('copy'), kind: 'ghost', onClick: function (e) { copyText(link, e.currentTarget); } }
       ]
     });
@@ -1526,13 +1541,13 @@ function secText(n) {
     q('#duel-score').hidden = false;
     q('#duel-score').textContent = fmt(T('duelRound'), { n: D.r }) + ' · ' + ltr(D.w[0] + ' - ' + D.w[1]);
     q('#scr-play h1').textContent = T('duelRunTitle');
-    q('#scr-play .sub').textContent = fmt(T('duelRunSub'), { traps: D.t.length, lives: LIVES, secs: TIME });
+    q('#scr-play .sub').textContent = fmt(T('duelRunSub'), { marks: marksText(D.t.length), lives: LIVES, secs: TIME });
     askPower();
   }
   function askPower() {
     var acts = POWERS.map(function (pw, i) {
       return {
-        label: T(pw.key) + ' · ' + pw.cost, kind: i === 0 ? 'primary' : 'ghost',
+        label: T(pw.key), kind: i === 0 ? 'primary' : 'ghost',
         onClick: function () { closeSheet(); applyPower(i); }
       };
     });
@@ -1544,10 +1559,13 @@ function secText(n) {
     var pw = POWERS[i];
     if (pw) {
       if (pw.id === 'time') { P.time += 5; paintTime(P.time); }
-      if (pw.id === 'life') { P.lives = LIVES + 1; q('#lives').innerHTML += '<i></i>'; paintLives(); }
-      if (pw.id === 'reveal' && D.t.length) {
-        var c = D.t[0];
-        playBoard.setTypedTraps([c], [D.ty[0]]);
+      if (pw.id === 'life') { P.lives = LIVES + 1; paintLivesRow(P.lives); }
+      if (pw.id === 'reveal') {
+        for (var ri = 0; ri < D.ty.length; ri++) {
+          if (D.ty[ri] === DECOY) continue;               /* never spend the power on bait */
+          playBoard.setTypedTraps([D.t[ri]], [D.ty[ri]]);
+          break;
+        }
       }
       if (pw.id === 'shield') D_SHIELD = true;
       sfx.pop();
@@ -1561,6 +1579,8 @@ function secText(n) {
     setTimeout(function () { wrap.classList.remove('blurred'); }, 4000);
   }
   function duelEnd(won) {
+    DECLARE.on = false; DECLARE.used = true;
+    q('#btn-declare').hidden = true;
     var humanWon = (D.runner === 'ai') ? !won : won;
     D.w[humanWon ? 0 : 1]++;
     var mine = D.w[0], theirs = D.w[1];
@@ -1796,7 +1816,8 @@ function secText(n) {
   /* ============ the call: point at one mark a round and declare it a real trap ============ */
   var DECLARE = { on: false, used: false };
   function declareStart() {
-    if (!D || D.ph !== 'run' || P.over) return;
+    if (!D || D.ph !== 'run' || D.runner === 'ai' || P.over) return;
+    if (DECLARE.on) { DECLARE.on = false; toast(T('declareOff'), 1400); return; }
     if (DECLARE.used) { toast(T('declareUsed'), 1500); return; }
     DECLARE.on = true;
     toast(T('declareHint'), 2200);
@@ -1804,8 +1825,8 @@ function secText(n) {
   function declareResolve(cell) {
     var px = P.pos % W, py = Math.floor(P.pos / W);
     var dist = Math.abs(cell % W - px) + Math.abs(Math.floor(cell / W) - py);
+    if (P.traps.indexOf(cell) < 0) { toast(T('declareNoMark'), 1600); return; }
     if (dist > VISION) { toast(T('declareFar'), 1500); return; }
-    if (P.traps.indexOf(cell) < 0) { toast(T('declareFar'), 1200); return; }
     DECLARE.on = false; DECLARE.used = true;
     var ti = P.traps.indexOf(cell);
     var isReal = D.ty[ti] !== DECOY;
@@ -1824,6 +1845,7 @@ function secText(n) {
         if (P.lives <= 0) { lose('traps'); return; }
         P.pos = START; P.moves = [];
         playBoard.setToken(START, false); playBoard.setTokenVisible(true); playBoard.clearTrail();
+        playBoard.setFog(START, VISION);
         P.locked = false; resumeClock();
       }, 1150);
     }
@@ -1841,7 +1863,7 @@ function secText(n) {
     };
     if (!playBoard) {
       playBoard = new Board(q('#svg-play'));
-      attachInput(playBoard.svg, tapCell, tryMove);
+      attachInput(playBoard.svg, tapCell, function (di) { DECLARE.on = false; tryMove(di); });
     }
     playBoard.setMaze(MZ.id);
     playBoard.setEntries(entryCells(), START_ENTRY);
@@ -1852,15 +1874,20 @@ function secText(n) {
     playBoard.setMarks(D && D.ph === 'run' ? D.t : [], D && D.ty);
     playBoard.setFog(D && D.ph === 'run' ? START : null, VISION);
     playBoard.svg.classList.remove('moved');
-    q('#time-val').textContent = '0:30';
+    paintTime(TIME);
     q('#timer-pill').classList.remove('warn');
     q('#progress').classList.remove('warn');
-    q('#progress-bar').style.width = '100%';
     DECLARE = { on: false, used: false };
-    q('#btn-declare').hidden = !(D && D.ph === 'run');
+    q('#btn-declare').hidden = !(D && D.ph === 'run' && D.runner !== 'ai');
     q('#btn-declare').disabled = false;
-    paintLives();
+    paintLivesRow(P.lives);
     show('play');
+  }
+  function paintLivesRow(n) {
+    var row = q('#lives'), html = '', i;
+    for (i = 0; i < n; i++) html += '<i>' + icon('bomb') + '</i>';
+    row.innerHTML = html;
+    paintLives();
   }
   function paintLives() {
     var items = q('#lives').children;
@@ -1945,6 +1972,7 @@ function secText(n) {
       if (P.lives <= 0) { lose('traps'); return; }
       P.pos = START; P.moves = [];
       playBoard.setToken(START, false); playBoard.setTokenVisible(true); playBoard.clearTrail();
+      if (D && D.ph === 'run') playBoard.setFog(START, VISION);
       P.locked = false; resumeClock();
     }, 1150);
   }
@@ -2057,6 +2085,7 @@ function secText(n) {
     var r = parseHash();
     LANG = resolveLang(r.lang);
     try { localStorage.setItem('fakh.lang', LANG); } catch (e) {}
+    if (r.mode === 'duel') LANG = 'ar';   /* a duel is Arabic only: the friend on the other end must read what the setter wrote */
     applyLang();
     if (r.bad) { show('home'); toast(T('badLink')); return; }
     setMaze(r.maze);
@@ -2096,7 +2125,10 @@ function secText(n) {
     q('#btn-duel').addEventListener('click', function () { sfx.pop(); nav(dLink(freshDuel(0)).split('#')[1]); });
     q('#btn-ai').addEventListener('click', function () { sfx.pop(); nav(dLink(freshDuel(1)).split('#')[1]); });
     q('#btn-setup-back').addEventListener('click', function () { nav('#l=' + LANG); });
-    q('#btn-clear').addEventListener('click', function () { setup.traps = []; setupBoard.setTraps([]); paintSetup(); sfx.bump(); });
+    q('#btn-clear').addEventListener('click', function () {
+      if (D && D.ph === 'set') { D.t = []; D.ty = []; paintDuelSetup(); sfx.bump(); return; }   /* the duel counts coins, so clear its own list */
+      setup.traps = []; setupBoard.setTraps([]); paintSetup(); sfx.bump();
+    });
     q('#btn-share').addEventListener('click', function () { if (D && D.ph === 'set') duelSend(); else openChallengeShare(); });
     q('#btn-declare').addEventListener('click', declareStart);
     q('#btn-mute').addEventListener('click', function () {
