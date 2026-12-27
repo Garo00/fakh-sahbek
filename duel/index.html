@@ -199,7 +199,11 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
     </div>
     <div class="hero"><svg id="svg-home" aria-hidden="true"></svg></div>
     <div class="home-foot">
-      <button type="button" class="btn btn-primary" id="btn-start" data-t="start">ابدا الفخ</button>
+      <button type="button" class="btn btn-primary" id="btn-duel" data-t="playFriend">مبارزة ضد صاحبك</button>
+      <div class="row" style="display:flex;gap:8px">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-ai" data-t="playAI" style="flex:1">العب ضد الكمبيوتر</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-start" data-t="quickGame" style="flex:1">اللعبة السريعة</button>
+      </div>
       <p class="fine" data-t="fine">بلا تحميل · بلا حساب · كولشي فالرابط</p>
     </div>
     <button type="button" class="ghost-btn" id="btn-mute" aria-label="sound" style="position:absolute;top:calc(10px + env(safe-area-inset-top));inset-inline-start:16px"><span class="ic-wrap" id="mute-ic"></span></button>
@@ -413,14 +417,24 @@ var I18N = {
     shieldUsed: 'الدرع حمّاك من الوقعة',
     slowHit: 'وقعت! ناقص 5 ثواني',
     blindHit: 'وقعت! الشاشة مضببة',
+    roundMine: 'الجولة لك!',
+    roundAi: 'الجولة للكمبيوتر',
     roundWinRunner: 'وصلت! الجولة لك',
     roundWinSetter: 'ما وصلش! الجولة للصيّاد',
     matchWin: 'كسبت المباراة!',
     matchLose: 'خسرت المباراة',
     scoreLine: 'أنت {a} · صاحبك {b}',
+    scoreLineAi: 'أنت {a} · الكمبيوتر {b}',
     sendTurn: 'ابعت الدور لصاحبك',
     rematch: 'مباراة جديدة',
     close: 'تمام',
+    playFriend: 'مبارزة ضد صاحبك',
+    playAI: 'العب ضد الكمبيوتر',
+    quickGame: 'اللعبة السريعة',
+    aiTurn: 'دور الكمبيوتر',
+    nextRound: 'الجولة الجاية',
+    aiThinking: 'الكمبيوتر بيحط فخاخه...',
+    youSet: 'انتَ اللي بتحط الفخاخ',
   },
   en: {
     dir: 'ltr', name: 'English', code: 'EN',
@@ -1204,7 +1218,7 @@ function secText(n) {
     { id: 'reveal', cost: 2, key: 'powerReveal' },
     { id: 'shield', cost: 3, key: 'powerShield' }
   ];
-  var D = null, D_SEL = 0, D_SHIELD = false;
+  var D = null, D_SEL = 0, D_SHIELD = false, AI = { timer: null };
 
   function dEnc(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function dDec(v) {
@@ -1218,7 +1232,105 @@ function secText(n) {
   function ltr(x) { return '\u2066' + x + '\u2069'; }   /* keep "1 - 0" in that order inside right-to-left text */
   function dUsed() { var s = 0, i; for (i = 0; i < D.ty.length; i++) s += TRAP_TYPES[D.ty[i] || 0].cost; return s; }
   function dLeft() { return DUEL_BUDGET - dUsed(); }
-  function freshDuel() { return { r: 1, w: [0, 0], t: [], ty: [], e: Math.floor(Math.random() * 3), ph: 'set', p: -1 }; }
+  function freshDuel(ai) { return { r: 1, w: [0, 0], t: [], ty: [], e: Math.floor(Math.random() * 3), ph: 'set', p: -1, a: ai ? 1 : 0 }; }
+
+  /* the cheapest way through, counting every unspent trap as one attempt */
+  function routeCost(from, to, traps) {
+    var cost = {}, i;
+    for (i = 0; i < (traps || []).length; i++) cost[traps[i]] = 1;
+    var dist = {}, prev = {}, done = {}, order = [[0, from]];
+    dist[from] = 0;
+    while (order.length) {
+      order.sort(function (x, y) { return x[0] - y[0]; });
+      var cur = order.shift()[1];
+      if (done[cur]) continue;
+      done[cur] = 1;
+      if (cur === to) break;
+      for (var d = 0; d < 4; d++) {
+        if (!canMove(cur, d)) continue;
+        var n = nb(cur, d), w = cost[n] || 0, nd = dist[cur] + w;
+        if (dist[n] === undefined || nd < dist[n]) { dist[n] = nd; prev[n] = cur; order.push([nd, n]); }
+      }
+    }
+    if (dist[to] === undefined) return null;
+    var path = [], c = to;
+    while (c !== from) { path.unshift(c); c = prev[c]; }
+    return path;
+  }
+  /* the computer's traps: strongest it can afford, shortest ways through first */
+  function aiSet() {
+    var budget = DUEL_BUDGET, t = [], ty = [], i, j, k, pass;
+    var order = [], cs = corridorList();
+    for (i = 0; i < cs.length; i++) order.push(i);
+    var startDist = {};
+    (function () {
+      var q2 = [START], seen = {};
+      seen[START] = 1; startDist[START] = 0;
+      while (q2.length) {
+        var c = q2.shift();
+        for (var d = 0; d < 4; d++) {
+          if (!canMove(c, d)) continue;
+          var n = nb(c, d);
+          if (seen[n]) continue;
+          seen[n] = 1; startDist[n] = startDist[c] + 1; q2.push(n);
+        }
+      }
+    })();
+    order.sort(function (x, y) { return (startDist[cs[x][0]] || 99) - (startDist[cs[y][0]] || 99); });
+    for (pass = 0; pass < 2; pass++) {
+      for (i = 0; i < order.length; i++) {
+        var cells = shuffled(corridorCells(order[i]).slice());
+        var types = pass === 0 ? [2, 1, 0] : [0];
+        for (j = 0; j < types.length; j++) {
+          var tp = TRAP_TYPES[types[j]];
+          if (tp.cost > budget) continue;
+          var placed = -1;
+          for (k = 0; k < cells.length; k++) {
+            if (!trapProblem(t.concat([cells[k]]))) { placed = cells[k]; break; }
+          }
+          if (placed >= 0) { t.push(placed); ty.push(types[j]); budget -= tp.cost; break; }
+        }
+      }
+    }
+    D.t = t; D.ty = ty;
+  }
+  function aiRunStart() {
+    setMaze('n'); setEntry(D.e);
+    D_SHIELD = false;
+    D.runner = 'ai';
+    resetPlay(D.t);
+    q('#duel-score').hidden = false;
+    q('#duel-score').textContent = fmt(T('duelRound'), { n: D.r }) + ' · ' + ltr(D.w[0] + ' - ' + D.w[1]);
+    q('#scr-play h1').textContent = T('duelRunTitle');
+    q('#scr-play .sub').textContent = fmt(T('duelRunSub'), { traps: D.t.length, lives: LIVES, secs: TIME });
+    if (D.r > 1 && DUEL_POWER_COINS >= 3) { D.p = 3; D_SHIELD = true; }   /* first round is the gentle one */
+    toast(T('aiTurn'), 1400);
+    clearTimeout(AI.timer);
+    AI.timer = setTimeout(aiStep, 1100);
+  }
+  function aiStep() {
+    clearTimeout(AI.timer);
+    if (!D || !D.ai || D.ph !== 'run' || D.runner !== 'ai') return;
+    if (P.locked) { AI.timer = setTimeout(aiStep, 400); return; }
+    if (P.over) return;
+    var path = routeCost(P.pos, END, []);   /* it does not know where the traps are, same as you */
+    if (!path || !path.length) return;
+    var next = path[0];
+    if (Math.random() < 0.12) {                    /* it wanders sometimes, so it is beatable */
+      var opts = [];
+      for (var d = 0; d < 4; d++) if (canMove(P.pos, d)) opts.push(nb(P.pos, d));
+      if (opts.length) next = opts[Math.floor(Math.random() * opts.length)];
+    }
+    var x = next % W, y = Math.floor(next / W), px = P.pos % W, py = Math.floor(P.pos / W);
+    var di = x > px ? 1 : x < px ? 3 : (y > py ? 2 : 0);
+    tryMove(di);
+    AI.timer = setTimeout(aiStep, 230);
+  }
+  function nextAiRound() {
+    D.r++; D.t = []; D.ty = []; D.e = Math.floor(Math.random() * entryCells().length); D.ph = 'set';
+    if (D.r % 2 === 1) { D.runner = 'you'; duelSetup(); }
+    else { aiSet(); D.ph = 'run'; D.runner = 'you'; duelRun(); }
+  }
 
   function startDuel(d) {
     var ok = d && (d.ph === 'set' || d.ph === 'run') && d.r >= 1 && d.r <= 9 &&
@@ -1229,7 +1341,7 @@ function secText(n) {
       r: d.r | 0, w: [Math.max(0, d.w[0] | 0), Math.max(0, d.w[1] | 0)],
       t: d.t.slice(0, 8).map(function (x) { return x | 0; }),
       ty: d.ty.slice(0, 8).map(function (x) { return (x | 0) % TRAP_TYPES.length; }),
-      e: ((d.e | 0) % 3 + 3) % 3, ph: d.ph, p: d.p | 0
+      e: ((d.e | 0) % 3 + 3) % 3, ph: d.ph, p: d.p | 0, ai: d.a ? 1 : 0, runner: 'you'
     };
     WANT_ENTRY = D.e;
     if (D.ph === 'set') duelSetup(); else duelRun();
@@ -1290,6 +1402,7 @@ function secText(n) {
     D.t.push(c); D.ty.push(D_SEL); sfx.pop(); paintDuelSetup();
   }
   function duelSend() {
+    if (D && D.ai) { D.ph = 'run'; aiRunStart(); return; }
     var next = { r: D.r, w: D.w, t: D.t, ty: D.ty, e: D.e, ph: 'run', p: -1 };
     var link = dLink(next);
     openSheet({
@@ -1304,7 +1417,7 @@ function secText(n) {
   }
   function duelRun() {
     setMaze('n'); setEntry(D.e);
-    D_SHIELD = false;
+    D_SHIELD = false; D.runner = 'you';
     resetPlay(D.t);
     q('#duel-score').hidden = false;
     q('#duel-score').textContent = fmt(T('duelRound'), { n: D.r }) + ' · ' + ltr(D.w[0] + ' - ' + D.w[1]);
@@ -1344,12 +1457,30 @@ function secText(n) {
     setTimeout(function () { wrap.classList.remove('blurred'); }, 4000);
   }
   function duelEnd(won) {
-    D.w[won ? 0 : 1]++;
+    var humanWon = (D.runner === 'ai') ? !won : won;
+    D.w[humanWon ? 0 : 1]++;
     var mine = D.w[0], theirs = D.w[1];
     var over = mine >= DUEL_WIN || theirs >= DUEL_WIN;
     var next = { r: D.r + 1, w: [theirs, mine], t: [], ty: [], e: Math.floor(Math.random() * entryCells().length), ph: 'set', p: -1 };
     var link = dLink(next);
     var acts;
+    if (D.ai) {
+      if (over) {
+        acts = [
+          { label: T('rematch'), kind: 'primary', onClick: function () { closeSheet(); nav(dLink(freshDuel(1)).split('#')[1]); } },
+          { label: T('close'), kind: 'ghost', onClick: function () { closeSheet(); } }
+        ];
+      } else {
+        acts = [{ label: T('nextRound'), kind: 'primary', onClick: function () { closeSheet(); nextAiRound(); } }];
+      }
+      openSheet({
+        icon: over ? (mine >= DUEL_WIN ? 'trophy' : 'burst') : (humanWon ? 'trophy' : 'laugh'),
+        title: over ? (mine >= DUEL_WIN ? T('matchWin') : T('matchLose')) : (humanWon ? T('roundMine') : T('roundAi')),
+        text: fmt(T('scoreLineAi'), { a: mine, b: theirs }),
+        actions: acts
+      });
+      return;
+    }
     if (over) {
       acts = [
         { label: T('rematch'), kind: 'primary', onClick: function () { closeSheet(); nav(dLink(freshDuel()).split('#')[1]); } },
@@ -1806,6 +1937,8 @@ function secText(n) {
     q('#timer-ic').innerHTML = icon('clock');
     q('#replay-ic').innerHTML = icon('play');
     q('#btn-start').addEventListener('click', function () { sfx.pop(); nav('#s&m=' + startMazeId() + '&l=' + LANG); });
+    q('#btn-duel').addEventListener('click', function () { sfx.pop(); nav(dLink(freshDuel(0)).split('#')[1]); });
+    q('#btn-ai').addEventListener('click', function () { sfx.pop(); nav(dLink(freshDuel(1)).split('#')[1]); });
     q('#btn-setup-back').addEventListener('click', function () { nav('#l=' + LANG); });
     q('#btn-clear').addEventListener('click', function () { setup.traps = []; setupBoard.setTraps([]); paintSetup(); sfx.bump(); });
     q('#btn-share').addEventListener('click', function () { if (D && D.ph === 'set') duelSend(); else openChallengeShare(); });
