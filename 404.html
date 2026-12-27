@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فخ صاحبك</title>
+<script>
+  (function () {
+    // GitHub Pages serves this file for unknown paths. Send the visitor to the
+    // game, keeping the trap payload that lives in the URL fragment.
+    var seg = location.pathname.split('/').filter(Boolean);
+    var base = seg.length > 1 ? '/' + seg[0] + '/' : '/';
+    location.replace(base + location.hash);
+  })();
+</script>
+<style>html,body{margin:0;height:100%;background:#08080f;color:#f3f3fb;font-family:system-ui;display:grid;place-items:center}</style>
+</head><body><p>...</p></body></html>
