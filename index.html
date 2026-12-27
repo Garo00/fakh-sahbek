@@ -330,7 +330,7 @@ var I18N = {
     playHint: 'حرّك بإصبعك على البلاصة اللي حدّك. وصل للراية.',
     fallToast: 'طاح فالفخ!',
     invalidCell: 'هاد البلاصة ماشي صالحة',
-    maxTraps: 'عندك غير 3 فخاخ',
+    maxTraps: 'عندك غير {n} فخاخ',
     badLink: 'الرابط ماشي صحيح',
     rowBlocked: 'ما تقدرش تسد الطريق كاملة. حيّد فخ من هاد الصف.',
     corridorTaken: 'هاد الطريق فيه فخ. كل طريق فيه فخ وحد.',
@@ -369,7 +369,7 @@ var I18N = {
     linkLabel: 'الرابط',
     shareFallTitle: 'صيفط الطيحة',
     shareFallText: 'باش يشوف بعينيه كيفاش طحت.',
-    waChallenge: 'درت ليك 3 فخاخ 😈 إلا كنتي قافز دوز',
+    waChallenge: 'درت ليك {n} فخاخ 😈 إلا كنتي قافز دوز',
     waFall: 'شوف كيف طحت فالفخ 😂\n',
     langLabel: 'اللغة'
   },
@@ -393,7 +393,7 @@ var I18N = {
     playHint: 'Swipe, or tap the tile next to you. Reach the flag.',
     fallToast: 'Trap!',
     invalidCell: 'No trap there',
-    maxTraps: 'You only have 3 traps',
+    maxTraps: 'You only have {n} traps',
     badLink: 'That link is broken',
     rowBlocked: "You can't block a whole row. Remove a trap from this row.",
     corridorTaken: 'This corridor already has a trap. One per corridor.',
@@ -432,7 +432,7 @@ var I18N = {
     linkLabel: 'Link',
     shareFallTitle: 'Send the fall',
     shareFallText: 'So he can see it with his own eyes.',
-    waChallenge: 'I set 3 traps for you 😈 if you are a jumper, pass',
+    waChallenge: 'I set {n} traps for you 😈 if you are a jumper, pass',
     waFall: 'Watch how I fell in the trap 😂\n',
     langLabel: 'Language'
   },
@@ -456,7 +456,7 @@ var I18N = {
     playHint: "Glisse, ou touche la case d'à côté. Atteins le drapeau.",
     fallToast: 'Piégé !',
     invalidCell: 'Pas de piège ici',
-    maxTraps: "Tu n'as que 3 pièges",
+    maxTraps: "Tu n'as que {n} pièges",
     badLink: 'Ce lien est cassé',
     rowBlocked: "Tu ne peux pas bloquer une ligne entière. Retire un piège de cette ligne.",
     corridorTaken: 'Ce couloir a déjà un piège. Un seul par couloir.',
@@ -495,7 +495,7 @@ var I18N = {
     linkLabel: 'Lien',
     shareFallTitle: 'Envoyer la chute',
     shareFallText: "Pour qu'il voie ça de ses propres yeux.",
-    waChallenge: "Je t'ai posé 3 pièges 😈 passe si tu es un sauteur",
+    waChallenge: "Je t'ai posé {n} pièges 😈 passe si tu es un sauteur",
     waFall: 'Regarde comment je suis tombé 😂\n',
     langLabel: 'Langue'
   },
@@ -519,7 +519,7 @@ var I18N = {
     playHint: 'Desliza o toca la casilla de al lado. Llega a la meta.',
     fallToast: '¡Trampa!',
     invalidCell: 'Ahí no va una trampa',
-    maxTraps: 'Solo tienes 3 trampas',
+    maxTraps: 'Solo tienes {n} trampas',
     badLink: 'Ese enlace está roto',
     rowBlocked: 'No puedes bloquear una fila entera. Quita una trampa de esa fila.',
     corridorTaken: 'Este pasillo ya tiene una trampa. Una por pasillo.',
@@ -558,7 +558,7 @@ var I18N = {
     linkLabel: 'Enlace',
     shareFallTitle: 'Manda la caída',
     shareFallText: 'Para que lo vea con sus propios ojos.',
-    waChallenge: 'Te puse 3 trampas 😈 pasa si eres un saltador',
+    waChallenge: 'Te puse {n} trampas 😈 pasa si eres un saltador',
     waFall: 'Mira cómo caí en la trampa 😂\n',
     langLabel: 'Idioma'
   }
@@ -1127,7 +1127,7 @@ function secText(n) {
     var i = setup.traps.indexOf(c);
     if (i >= 0) setup.traps.splice(i, 1);
     else {
-      if (setup.traps.length >= TRAP_MAX) { sfx.bump(); toast(T('maxTraps')); return; }
+      if (setup.traps.length >= TRAP_MAX) { sfx.bump(); toast(fmt(T('maxTraps'), { n: TRAP_MAX })); return; }
       var probe = setup.traps.concat([c]);
       var problem = trapProblem(probe);
       if (problem) { sfx.bump(); toast(T(problem), 2000); return; }
@@ -1242,7 +1242,7 @@ function secText(n) {
         text: T('challengeText'),
         link: link,
         actions: [
-          { label: T('sendWa'), kind: 'wa', href: waHref(T('waChallenge') + '\n' + link) },
+          { label: T('sendWa'), kind: 'wa', href: waHref(fmt(T('waChallenge'), { n: setup.traps.length || TRAP_MAX }) + '\n' + link) },
           { label: T('copy'), kind: 'ghost', onClick: function (e) { copyText(link, e.currentTarget); } },
           { label: T('tryIt'), kind: 'soft', href: link, sameTab: true }
         ]
