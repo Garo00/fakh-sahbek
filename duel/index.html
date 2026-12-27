@@ -413,6 +413,8 @@ var I18N = {
     trapDecoy: 'أثر كاذب',
     decoyPlaced: 'حطيت أثر كاذب. شكله زي الفخ بالظبط.',
     decoyStepped: 'أثر كاذب!',
+    free: 'مجاني',
+    decoyOne: 'أثر كاذب واحد بس فالجولة.',
     powerTitle: 'اختار قوتك',
     powerText: 'عندك {n} عملات للقوة. واحدة بس قبل ما تجري.',
     powerTime: '+5 ثواني',
@@ -1248,7 +1250,7 @@ function secText(n) {
     { id: 'basic', cost: 1, key: 'trapBasic', icon: 'bomb' },
     { id: 'slow', cost: 2, key: 'trapSlow', icon: 'clock' },
     { id: 'blind', cost: 3, key: 'trapBlind', icon: 'burst' },
-    { id: 'decoy', cost: 1, key: 'trapDecoy', icon: 'bomb' }
+    { id: 'decoy', cost: 0, key: 'trapDecoy', icon: 'bomb' }
   ];
   var DECOY = 3, VISION = 3;   /* the fake trail is type 3; the runner sees this far */
   var POWERS = [
@@ -1439,7 +1441,7 @@ function secText(n) {
       for (k = 0; k < D.ty.length; k++) if (D.ty[k] === i) n++;
       html += '<button type="button" class="pal' + (D_SEL === i ? ' on' : '') + '" data-i="' + i + '">' +
         '<span class="pal-n">' + T(TRAP_TYPES[i].key) + '</span>' +
-        '<span class="pal-c">' + TRAP_TYPES[i].cost + '</span>' +
+        '<span class="pal-c">' + (TRAP_TYPES[i].cost === 0 ? T('free') : TRAP_TYPES[i].cost) + '</span>' +
         '<span class="pal-x">' + (n ? '×' + n : '') + '</span></button>';
     }
     pal.innerHTML = html;
@@ -1463,6 +1465,7 @@ function secText(n) {
     if (TRAP_TYPES[D_SEL].cost > dLeft()) { sfx.bump(); toast(T('noCoins')); return; }
     var problem;
     if (D_SEL === DECOY) {
+      for (i = 0; i < D.ty.length; i++) if (D.ty[i] === DECOY) { sfx.bump(); toast(T('decoyOne'), 1800); return; }
       /* a decoy blocks nothing, so it may sit on a corridor that already has a real trap */
       if (noTrapCells().indexOf(c) >= 0) problem = 'stripBlocked';
       else if (!cellRoutes(c).length) problem = 'offRoute';
