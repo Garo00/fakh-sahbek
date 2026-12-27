@@ -398,7 +398,7 @@ var I18N = {
     langLabel: 'اللغة',
     duelRound: 'الجولة {n}',
     duelSetupTitle: 'وزّع فخاخك',
-    duelRunTitle: 'اوصل إلى العلم قبل ما يخلص الوقت',
+    duelRunTitle: 'اوصل إلى العلم',
     duelRunSub: '{traps} فخاخ مستنياك. {lives} محاولات و{secs} ثانية.',
     duelSendText: 'وزّعت {n} فخاخ. ابعت اللينك لصاحبك وخلّيه يجري.',
     waDuel: 'وزّعت لك {n} فخاخ 😈 تعالى جرّب توصل للعلم',
@@ -410,6 +410,9 @@ var I18N = {
     trapBasic: 'فخ عادي',
     trapSlow: 'فخ بطيء',
     trapBlind: 'فخ أعمى',
+    trapDecoy: 'أثر كاذب',
+    decoyPlaced: 'حطيت أثر كاذب. شكله زي الفخ بالظبط.',
+    decoyStepped: 'أثر كاذب!',
     powerTitle: 'اختار قوتك',
     powerText: 'عندك {n} عملات للقوة. واحدة بس قبل ما تجري.',
     powerTime: '+5 ثواني',
@@ -875,6 +878,8 @@ function secText(n) {
       '<path d="' + d + '" fill="none" stroke="#08080f" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<path d="' + d + '" fill="none" stroke="url(#' + u + '-wall)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<polyline class="trail" points="" fill="none" stroke="#c8ff3d" stroke-opacity=".2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<g class="marks-run"></g>' +
+      '<g class="fog"></g>' +
       '<g class="marks">' +
       '<g transform="translate(' + cellX(END) + ',' + cellY(END) + ')">' + cellIcon('flag', 74, 120) + '</g>' +
       '</g>' +
@@ -951,10 +956,39 @@ function secText(n) {
         '</g>';
     }).join('');
   };
+  /* what the runner sees: every trap and every decoy carries the same mark */
+  Board.prototype.setMarks = function (cells, types) {
+    var layer = q('.marks-run', this.svg);
+    if (!layer) return;
+    layer.innerHTML = (cells || []).map(function (c) {
+      return '<g transform="translate(' + cellX(c) + ',' + cellY(c) + ')" opacity=".95">' +
+        '<circle r="30" fill="#5a1020" opacity=".55"/>' +
+        '<path d="M-16 6 q8 -14 16 -4 q8 10 16 -2" fill="none" stroke="#ff4d5e" stroke-width="7" stroke-linecap="round" opacity=".85"/>' +
+        '<circle cx="4" cy="12" r="5" fill="#ff4d5e" opacity=".8"/></g>';
+    }).join('');
+  };
+  /* darkness away from where the runner stands; the flag, the marks he can see and his own token stay lit */
+  Board.prototype.setFog = function (cell, radius) {
+    var layer = q('.fog', this.svg);
+    if (!layer) return;
+    if (cell == null) { layer.innerHTML = ''; return; }
+    var cx = cell % W, cy = Math.floor(cell / W), out = '', x, y, c;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      if (Math.abs(x - cx) + Math.abs(y - cy) <= radius) continue;
+      out += '<rect x="' + (x * 100) + '" y="' + (y * 100) + '" width="100" height="100" fill="#06060b" opacity=".94"/>';
+    }
+    layer.innerHTML = out;
+  };
   Board.prototype.setTypedTraps = function (cells, types) {
     var self = this;
     this.trapsLayer.innerHTML = (cells || []).map(function (c, i) {
       var tp = TRAP_TYPES[types[i] || 0] || TRAP_TYPES[0];
+      if ((types[i] || 0) === DECOY) {
+        return '<g transform="translate(' + cellX(c) + ',' + cellY(c) + ')">' +
+          '<circle r="34" fill="#2a2a3d" opacity=".7"/>' +
+          '<circle r="34" fill="none" stroke="#c8ff3d" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="3 6"/>' +
+          '<text x="0" y="13" text-anchor="middle" font-size="42" font-weight="900" fill="#c8ff3d" opacity=".9">؟</text></g>';
+      }
       return '<g transform="translate(' + cellX(c) + ',' + cellY(c) + ')">' +
         '<circle r="34" fill="#ff4d5e" opacity=".13"/>' +
         '<circle r="34" fill="none" stroke="#ff4d5e" stroke-opacity=".5" stroke-width="2.5" stroke-dasharray="6 6"/>' +
@@ -1213,8 +1247,10 @@ function secText(n) {
   var TRAP_TYPES = [
     { id: 'basic', cost: 1, key: 'trapBasic', icon: 'bomb' },
     { id: 'slow', cost: 2, key: 'trapSlow', icon: 'clock' },
-    { id: 'blind', cost: 3, key: 'trapBlind', icon: 'burst' }
+    { id: 'blind', cost: 3, key: 'trapBlind', icon: 'burst' },
+    { id: 'decoy', cost: 1, key: 'trapDecoy', icon: 'bomb' }
   ];
+  var DECOY = 3, VISION = 3;   /* the fake trail is type 3; the runner sees this far */
   var POWERS = [
     { id: 'time', cost: 1, key: 'powerTime' },
     { id: 'life', cost: 2, key: 'powerLife' },
@@ -1295,6 +1331,19 @@ function secText(n) {
           }
           if (placed >= 0) { t.push(placed); ty.push(types[j]); budget -= tp.cost; break; }
         }
+      }
+    }
+    /* bait: with a coin left, mark a corridor it did not trap */
+    if (budget >= TRAP_TYPES[DECOY].cost) {
+      for (i = 0; i < order.length; i++) {
+        var pool2 = corridorCells(order[i]).filter(function (c) {
+          return t.indexOf(c) < 0 && noTrapCells().indexOf(c) < 0 && cellRoutes(c).length === 1;
+        });
+        if (!pool2.length) continue;
+        t.push(pool2[Math.floor(Math.random() * pool2.length)]);
+        ty.push(DECOY);
+        budget -= TRAP_TYPES[DECOY].cost;
+        break;
       }
     }
     D.t = t; D.ty = ty;
@@ -1403,13 +1452,28 @@ function secText(n) {
     }
     setupBoard.setTypedTraps(D.t, D.ty);
   }
+  function realTraps() {
+    var out = [], i;
+    for (i = 0; i < D.t.length; i++) if (D.ty[i] !== DECOY) out.push(D.t[i]);
+    return out;
+  }
   function duelTap(c) {
     var i = D.t.indexOf(c);
     if (i >= 0) { D.t.splice(i, 1); D.ty.splice(i, 1); sfx.bump(); paintDuelSetup(); return; }
     if (TRAP_TYPES[D_SEL].cost > dLeft()) { sfx.bump(); toast(T('noCoins')); return; }
-    var problem = trapProblem(D.t.concat([c]));
+    var problem;
+    if (D_SEL === DECOY) {
+      /* a decoy blocks nothing, so it may sit on a corridor that already has a real trap */
+      if (noTrapCells().indexOf(c) >= 0) problem = 'stripBlocked';
+      else if (!cellRoutes(c).length) problem = 'offRoute';
+      else if (cellRoutes(c).length > 1) problem = 'sharedCell';
+    } else {
+      problem = trapProblem(realTraps().concat([c]));
+    }
     if (problem) { sfx.bump(); toast(T(problem), 2000); return; }
-    D.t.push(c); D.ty.push(D_SEL); sfx.pop(); paintDuelSetup();
+    D.t.push(c); D.ty.push(D_SEL); sfx.pop();
+    if (D_SEL === DECOY) toast(T('decoyPlaced'), 1300);
+    paintDuelSetup();
   }
   function duelSend() {
     if (D && D.ai) { D.ph = 'run'; aiRunStart(); return; }
@@ -1718,6 +1782,8 @@ function secText(n) {
     playBoard.clearFx();
     playBoard.setToken(START, false);
     playBoard.clearTrail();
+    playBoard.setMarks(D && D.ph === 'run' ? D.t : [], D && D.ty);
+    playBoard.setFog(D && D.ph === 'run' ? START : null, VISION);
     playBoard.svg.classList.remove('moved');
     q('#time-val').textContent = '0:30';
     q('#timer-pill').classList.remove('warn');
@@ -1772,9 +1838,14 @@ function secText(n) {
     P.moves.push(di);
     playBoard.setToken(P.pos, true);
     playBoard.pushTrail(P.pos);
+    if (D && D.ph === 'run') playBoard.setFog(P.pos, VISION);
     playBoard.face(di);
     playBoard.svg.classList.add('moved');
-    if (P.traps.indexOf(P.pos) >= 0 && !P.spent[P.pos]) { fall(P.pos); return; }
+    var ti = P.traps.indexOf(P.pos);
+    if (ti >= 0 && !P.spent[P.pos]) {
+      if (D && D.ph === 'run' && D.ty[ti] === DECOY) { sfx.step(); toast(T('decoyStepped'), 900); }
+      else { fall(P.pos); return; }
+    }
     sfx.step();
     if (P.pos === END) win();
   }
@@ -1979,7 +2050,9 @@ function secText(n) {
     entry: function () { return { index: START_ENTRY, cell: START, cells: entryCells().slice() }; },
     adSlot: paintAd, adDemo: adDemo,
     sfx: sfx, audioState: function () { return actx ? actx.state : 'none'; },
-    duel: function () { return D ? JSON.parse(JSON.stringify(D)) : null; }
+    duel: function () { return D ? JSON.parse(JSON.stringify(D)) : null; },
+    pos: function () { return P ? P.pos : null; },
+    lives: function () { return P ? P.lives : null; }
   };
 })();
 
