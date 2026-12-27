@@ -406,8 +406,8 @@ var I18N = {
     duelSetupTitle: 'وزّع فخاخك',
     duelRunTitle: 'اوصل إلى العلم',
     duelRunSub: 'المتاهة فيها {marks}. {lives} محاولات و{secs} ثانية.',
-    duelSendText: 'المتاهة فيها {marks}. ابعت اللينك لصاحبك وخلّيه يجري.',
-    waDuel: 'حطيت لك {marks} 😈 تعالى جرّب توصل للعلم',
+    duelSendText: 'الجولة {r}: دور صاحبك يجري. المتاهة فيها {marks}.',
+    waDuel: 'الجولة {r}: دورك تجري. أنت {a} · صاحبك {b}\nحطيت لك {marks} 😈 تعالى جرّب توصل للعلم',
     budgetHint: 'باقي عندك {n} عملات من {n2}. الطريق اللي تسيبه فاضي هو تخمين صاحبك.',
     budgetHintOne: 'باقي عندك عملة واحدة من {n2}. الطريق اللي تسيبه فاضي هو تخمين صاحبك.',
     budgetHintTwo: 'باقي عندك عملتان من {n2}. الطريق اللي تسيبه فاضي هو تخمين صاحبك.',
@@ -462,6 +462,7 @@ var I18N = {
     scoreLine: 'أنت {a} · صاحبك {b}',
     scoreLineAi: 'أنت {a} · الكمبيوتر {b}',
     sendTurn: 'ابعت الدور لصاحبك',
+    roundTurnSet: 'دورك تحط الفخاخ للجولة الجاية.',
     rematch: 'مباراة جديدة',
     close: 'تمام',
     playFriend: 'مبارزة ضد صاحبك',
@@ -1438,6 +1439,7 @@ function secText(n) {
   function nextAiRound() {
     D.r++; D.t = []; D.ty = []; D.e = Math.floor(Math.random() * entryCells().length); D.ph = 'set';
     D.carry = (D.r % 2 === 1) ? (D.humanBank || 0) : 0;    /* his bank waits for his next setting round */
+    D.carryTheir = 0;
     if (D.r % 2 === 1) { D.runner = 'you'; duelSetup(); }
     else { aiSet(); D.ph = 'run'; D.runner = 'you'; duelRun(); }
   }
@@ -1463,8 +1465,15 @@ function secText(n) {
       t: d.t.slice(0, 8).map(function (x) { return x | 0; }),
       ty: d.ty.slice(0, 8).map(function (x) { return (x | 0) % TRAP_TYPES.length; }),
       e: ((d.e | 0) % 3 + 3) % 3, ph: d.ph, p: d.p | 0, ai: d.a ? 1 : 0, runner: 'you',
-      carry: Math.max(0, Math.min(2, d.c | 0))
+      carry: 0, carryTheir: 0
     };
+    /* c is [my bank, his bank]. A v11 link carries one number: in a set link it was the
+       setter's carry, in a run link that carry belonged to the other player. */
+    var cb = d.c;
+    if (typeof cb === 'number') { if (d.ph === 'set') D.carry = cb | 0; else D.carryTheir = cb | 0; }
+    else if (cb && cb.length) { D.carry = cb[0] | 0; D.carryTheir = cb[1] | 0; }
+    D.carry = Math.max(0, Math.min(2, D.carry));
+    D.carryTheir = Math.max(0, Math.min(2, D.carryTheir));
     WANT_ENTRY = D.e;
     if (D.ph === 'set') { duelSetup(); if (D.r === 1 && introNeeded()) showIntro(); } else duelRun();
   }
@@ -1619,16 +1628,17 @@ function secText(n) {
   function duelSend() {
     if (!realTraps().length) { sfx.bump(); toast(T('duelNeedTrap'), 2200); return; }
     if (D && D.ai) { D.humanBank = Math.max(0, Math.min(2, dLeft())); D.ph = 'run'; aiRunStart(); return; }
-    var next = { r: D.r, w: D.w, t: D.t, ty: D.ty, e: D.e, ph: 'run', p: -1, c: D.carry || 0 };
+    var myLeft = Math.max(0, Math.min(2, dLeft()));
+    var next = { r: D.r, w: [D.w[1], D.w[0]], t: D.t, ty: D.ty, e: D.e, ph: 'run', p: -1, c: [D.carryTheir, myLeft] };
     var link = dLink(next);
     D.sent = 1; D.sentSig = trapSig();
     paintDuelSetup();
     openSheet({
       icon: 'devil', title: T('challengeTitle'),
-      text: fmt(T('duelSendText'), { marks: marksText(D.t.length) }),
+      text: fmt(T('duelSendText'), { marks: marksText(D.t.length), r: D.r, a: D.w[0], b: D.w[1] }),
       link: link,
       actions: [
-        { label: T('sendWa'), kind: 'wa', href: waHref(fmt(T('waDuel'), { marks: marksText(D.t.length) }) + '\n' + link) },
+        { label: T('sendWa'), kind: 'wa', href: waHref(fmt(T('waDuel'), { marks: marksText(D.t.length), r: D.r, a: D.w[1], b: D.w[0] }) + '\n' + link) },
         { label: T('copy'), kind: 'ghost', onClick: function (e) { copyText(link, e.currentTarget); } },
         { label: T('tryIt'), kind: 'soft', href: link, sameTab: true },
         { label: T('close'), kind: 'ghost', onClick: function () { closeSheet(); } }
@@ -1717,16 +1727,21 @@ function secText(n) {
       ];
       next = null;
     } else {
+      /* the roles swap: whoever ran this round sets the next one */
+      var mineSet = {
+        r: D.r + 1, w: [mine, theirs], t: [], ty: [], e: Math.floor(Math.random() * entryCells().length),
+        ph: 'set', p: -1, c: [Math.min(2, D.carry || 0), Math.min(2, D.carryTheir || 0)]
+      };
+      var setLink = dLink(mineSet);
       acts = [
-        { label: T('sendTurn'), kind: 'primary', href: waHref(T('sendTurn') + '\n' + link) },
-        { label: T('copy'), kind: 'ghost', onClick: function (e) { copyText(link, e.currentTarget); } },
-        { label: T('close'), kind: 'soft', onClick: function () { closeSheet(); } }
+        { label: T('duelSetupTitle'), kind: 'primary', onClick: function () { closeSheet(); nav(setLink.split('#')[1]); } }
       ];
+      link = '';
     }
     openSheet({
       icon: over ? (mine >= DUEL_WIN ? 'trophy' : 'burst') : (won ? 'trophy' : 'laugh'),
       title: over ? (mine >= DUEL_WIN ? T('matchWin') : T('matchLose')) : (won ? T('roundWinRunner') : T('roundWinSetter')),
-      text: fmt(T('scoreLine'), { a: mine, b: theirs }),
+      text: fmt(T('scoreLine'), { a: mine, b: theirs }) + (over ? '' : '\n' + T('roundTurnSet')),
       link: over ? (D.ai ? '' : freshLink) : link,
       actions: acts
     });
