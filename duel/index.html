@@ -1389,8 +1389,42 @@ function secText(n) {
     return path;
   }
   /* the computer's traps: strongest it can afford, shortest ways through first */
+  /* the computer's bluff: it claims in about two rounds out of three it sets, and half of
+     those claims are true. A player who only ever sees lies learns the wrong lesson, and a
+     computer that always tells the truth teaches that the claim means something. */
+  var AI_CLAIM_RATE = 0.65, AI_CLAIM_TRUTH = 0.5;
+  function corridorHasRealTrap(ci, cells, types) {
+    var rs = corridorList()[ci], i;
+    for (i = 0; i < cells.length; i++) {
+      if (types[i] === DECOY) continue;
+      if (rs.indexOf(cells[i]) >= 0) return true;
+    }
+    return false;
+  }
+  function corridorDoorScore(ci, cells, types) {
+    var rs = corridorList()[ci], i, k, score = 0, hasDoor = false;
+    for (i = 0; i < entryCells().length; i++) if (doorCorridor(entryCells()[i]) === ci) hasDoor = true;
+    if (!hasDoor) return 0.5;
+    for (k = 0; k < rs.length && k < DOOR_STRETCH; k++) {
+      for (i = 0; i < cells.length; i++) if (types[i] !== DECOY && cells[i] === rs[k]) score++;
+    }
+    return score;
+  }
+  function aiClaim(t, ty) {
+    D.claim = 0;
+    if (Math.random() >= AI_CLAIM_RATE) return;
+    var wantTruth = Math.random() < AI_CLAIM_TRUTH, best = -1, bestScore = 9, i, has, sc;
+    for (i = 0; i < corridorList().length; i++) {
+      has = corridorHasRealTrap(i, t, ty);
+      if (wantTruth === has) continue;
+      sc = corridorDoorScore(i, t, ty);
+      if (sc < bestScore) { bestScore = sc; best = i; }
+    }
+    if (best < 0) return;
+    D.claim = corridorList()[best][0];
+  }
   function aiSet() {
-    var budget = DUEL_BUDGET, t = [], ty = [], i, j, k, pass;
+    var budget = DUEL_BUDGET + (D.aiBank || 0), t = [], ty = [], i, j, k, pass;
     var order = [], cs = corridorList();
     for (i = 0; i < cs.length; i++) order.push(i);
     var startDist = {};
@@ -1417,7 +1451,9 @@ function secText(n) {
           if (tp.cost > budget) continue;
           var placed = -1;
           for (k = 0; k < cells.length; k++) {
-            if (!trapProblem(t.concat([cells[k]]))) { placed = cells[k]; break; }
+            if (trapProblem(t.concat([cells[k]]))) continue;
+            if (corridorsUsed(t.concat([cells[k]])) >= corridorList().length) continue;   /* keep one way free */
+            placed = cells[k]; break;
           }
           if (placed >= 0) { t.push(placed); ty.push(types[j]); budget -= tp.cost; break; }
         }
@@ -1428,6 +1464,7 @@ function secText(n) {
     for (i2 = 0; i2 < t.length; i2++) if (ty[i2] !== DECOY) reals.push(t[i2]);
     D.t = t; D.ty = ty;
     for (i2 = 0; i2 < reals.length && i2 < 4; i2++) addDecoyFor();
+    aiClaim(D.t, D.ty);
   }
   function aiRunStart() {
     setMaze('n'); setEntry(D.e);
@@ -1464,7 +1501,7 @@ function secText(n) {
     AI.timer = setTimeout(aiStep, 230);
   }
   function nextAiRound() {
-    D.r++; D.t = []; D.ty = []; D.e = Math.floor(Math.random() * entryCells().length); D.ph = 'set';
+    D.r++; D.t = []; D.ty = []; D.claim = 0; D.e = Math.floor(Math.random() * entryCells().length); D.ph = 'set';
     D.carry = (D.r % 2 === 1) ? (D.humanBank || 0) : 0;    /* his bank waits for his next setting round */
     D.carryTheir = 0;
     if (D.r % 2 === 1) { D.runner = 'you'; duelSetup(); }
@@ -1770,6 +1807,7 @@ function secText(n) {
     var acts;
     if (D.ai) {
       if (D.runner === 'ai') D.humanBank = Math.max(-1, Math.min(2, (D.humanBank || 0) + claim.delta));
+      else D.aiBank = Math.max(-1, Math.min(2, (D.aiBank || 0) + claim.delta));
       if (over) {
         acts = [
           { label: T('rematch'), kind: 'primary', onClick: function () { closeSheet(); nav(dLink(freshDuel(1)).split('#')[1]); } },
@@ -2373,6 +2411,19 @@ function secText(n) {
     duel: function () { return D ? JSON.parse(JSON.stringify(D)) : null; },
     pos: function () { return P ? P.pos : null; },
     declare: function () { return { on: DECLARE.on, used: DECLARE.used }; },
+    aiClaimProbe: function (n) {
+      if (!D || !D.t) return null;
+      var saved = D.claim, out = { claims: 0, truth: 0, lie: 0, rate: AI_CLAIM_RATE, truthRate: AI_CLAIM_TRUTH }, i, rs;
+      for (i = 0; i < (n || 400); i++) {
+        aiClaim(D.t, D.ty);
+        if (!D.claim) continue;
+        out.claims++;
+        rs = cellRoutes(D.claim);
+        if (rs.length === 1 && corridorHasRealTrap(rs[0], D.t, D.ty)) out.lie++; else out.truth++;
+      }
+      D.claim = saved;
+      return out;
+    },
     lives: function () { return P ? P.lives : null; }
   };
 })();
