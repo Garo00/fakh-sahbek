@@ -301,6 +301,8 @@ var I18N = {
     invalidCell: 'هاد البلاصة ماشي صالحة',
     maxTraps: 'عندك غير 3 فخاخ',
     badLink: 'الرابط ماشي صحيح',
+    rowBlocked: 'ما تقدرش تسد الطريق كاملة. حيّد فخ من هاد الصف.',
+    pathBlocked: 'هاد الفخ كيسد الطريق للراية. بدلو ببلاصة أخرى.',
     winTitle: 'وصلت!',
     winText: 'باقي ليك {secs}.',
     winFalls: ' وطاح ليك {times}.',
@@ -310,8 +312,9 @@ var I18N = {
     timeTextFalls: 'طاح ليك {times}، وما وصلتيش للراية.',
     trapsTitle: '3 فخاخ!',
     trapsText: 'طاح 3 مرات. الفخاخ ديال صاحبك ربحوك.',
-    yourTurn: 'دورك: فخ صاحبك',
-    sendFall: 'صيفط كيف طحت',
+    yourTurn: 'انتقم',
+    sendFall: 'أرسل له المشهد',
+    revenge: 'انتقم',
     retry: 'عاود المحاولة',
     replayTitle: 'صاحبك طاح',
     replayBadge: 'إعادة',
@@ -330,7 +333,7 @@ var I18N = {
     linkLabel: 'الرابط',
     shareFallTitle: 'صيفط الطيحة',
     shareFallText: 'باش يشوف بعينيه كيفاش طحت.',
-    waChallenge: 'فخ صاحبك 😈\nحطيت ليك 3 فخاخ فالمتاهة. عندك 30 ثانية و3 محاولات. واش تقدر توصل؟',
+    waChallenge: 'درت ليك 3 فخاخ 😈 إلا كنتي قافز دوز',
     waFall: 'شوف كيف طحت فالفخ 😂\n',
     langLabel: 'اللغة'
   },
@@ -354,6 +357,8 @@ var I18N = {
     invalidCell: 'No trap there',
     maxTraps: 'You only have 3 traps',
     badLink: 'That link is broken',
+    rowBlocked: "You can't block a whole row. Remove a trap from this row.",
+    pathBlocked: "That trap cuts the only way to the flag. Put it somewhere else.",
     winTitle: 'You made it!',
     winText: '{secs} to spare.',
     winFalls: ' You fell {times}.',
@@ -363,8 +368,9 @@ var I18N = {
     timeTextFalls: "You fell {times} and didn't reach the flag.",
     trapsTitle: '3 traps!',
     trapsText: "You fell 3 times. Your friend's traps won.",
-    yourTurn: 'Your turn: trap a friend',
-    sendFall: 'Send how you fell',
+    yourTurn: 'Get revenge',
+    sendFall: 'Send him the scene',
+    revenge: 'Get revenge',
     retry: 'Try again',
     replayTitle: 'He fell',
     replayBadge: 'Replay',
@@ -383,7 +389,7 @@ var I18N = {
     linkLabel: 'Link',
     shareFallTitle: 'Send the fall',
     shareFallText: 'So he can see it with his own eyes.',
-    waChallenge: 'Trap Your Friend 😈\nI hid 3 traps in the maze. You have 30 seconds and 3 tries. Can you make it?',
+    waChallenge: 'I set 3 traps for you 😈 if you are a jumper, pass',
     waFall: 'Watch how I fell in the trap 😂\n',
     langLabel: 'Language'
   },
@@ -407,6 +413,8 @@ var I18N = {
     invalidCell: 'Pas de piège ici',
     maxTraps: "Tu n'as que 3 pièges",
     badLink: 'Ce lien est cassé',
+    rowBlocked: "Tu ne peux pas bloquer une ligne entière. Retire un piège de cette ligne.",
+    pathBlocked: "Ce piège coupe le seul chemin vers le drapeau. Mets-le ailleurs.",
     winTitle: 'Réussi !',
     winText: 'Il te reste {secs}.',
     winFalls: ' Tu es tombé {times}.',
@@ -416,8 +424,9 @@ var I18N = {
     timeTextFalls: "Tu es tombé {times} et tu n'as pas atteint le drapeau.",
     trapsTitle: '3 pièges !',
     trapsText: "Tu es tombé 3 fois. Les pièges de ton ami ont gagné.",
-    yourTurn: 'À toi : piège un ami',
-    sendFall: 'Envoyer ta chute',
+    yourTurn: 'Venge-toi',
+    sendFall: 'Envoie-lui la scène',
+    revenge: 'Venge-toi',
     retry: 'Réessayer',
     replayTitle: 'Il est tombé',
     replayBadge: 'Replay',
@@ -436,7 +445,7 @@ var I18N = {
     linkLabel: 'Lien',
     shareFallTitle: 'Envoyer la chute',
     shareFallText: "Pour qu'il voie ça de ses propres yeux.",
-    waChallenge: "Piège ton ami 😈\nJ'ai caché 3 pièges dans le labyrinthe. Tu as 30 secondes et 3 essais. Tu y arrives ?",
+    waChallenge: "Je t'ai posé 3 pièges 😈 passe si tu es un sauteur",
     waFall: 'Regarde comment je suis tombé 😂\n',
     langLabel: 'Langue'
   },
@@ -460,6 +469,8 @@ var I18N = {
     invalidCell: 'Ahí no va una trampa',
     maxTraps: 'Solo tienes 3 trampas',
     badLink: 'Ese enlace está roto',
+    rowBlocked: 'No puedes bloquear una fila entera. Quita una trampa de esa fila.',
+    pathBlocked: 'Esa trampa corta el único camino a la meta. Ponla en otro sitio.',
     winTitle: '¡Llegaste!',
     winText: 'Te quedan {secs}.',
     winFalls: ' Caíste {times}.',
@@ -469,8 +480,9 @@ var I18N = {
     timeTextFalls: 'Caíste {times} y no llegaste a la meta.',
     trapsTitle: '¡3 trampas!',
     trapsText: 'Caíste 3 veces. Ganaron las trampas de tu amigo.',
-    yourTurn: 'Tu turno: atrapa a un amigo',
-    sendFall: 'Manda tu caída',
+    yourTurn: 'Véngate',
+    sendFall: 'Mándale la escena',
+    revenge: 'Véngate',
     retry: 'Reintentar',
     replayTitle: 'Se cayó',
     replayBadge: 'Repetición',
@@ -489,7 +501,7 @@ var I18N = {
     linkLabel: 'Enlace',
     shareFallTitle: 'Manda la caída',
     shareFallText: 'Para que lo vea con sus propios ojos.',
-    waChallenge: 'Atrapa a tu amigo 😈\nEscondí 3 trampas en el laberinto. Tienes 30 segundos y 3 intentos. ¿Puedes llegar?',
+    waChallenge: 'Te puse 3 trampas 😈 pasa si eres un saltador',
     waFall: 'Mira cómo caí en la trampa 😂\n',
     langLabel: 'Idioma'
   }
@@ -519,7 +531,7 @@ function secText(n) {
   /* ============ maze data ============ */
   var W = 6, H = 8, N = W * H;
   /* walls bitmask: 1=N 2=E 4=S 8=W  (braided 6x8 maze, seed 93) */
-  var WALLS = [9,5,3,13,3,11,10,13,4,5,6,10,12,3,9,1,5,6,9,6,8,2,9,3,12,3,8,6,10,14,9,6,12,3,8,3,10,9,3,10,14,10,12,6,12,4,5,6];
+  var WALLS = [9,5,3,13,1,3,10,13,4,1,6,10,12,3,9,0,5,6,9,6,8,0,1,3,12,1,0,6,10,14,9,6,12,3,8,3,10,9,3,10,14,10,12,6,12,4,5,6];
   var START = 5, END = 42, TRAP_MAX = 3, TIME = 30, LIVES = 3;
   var DIRS = [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]];
   var MOVE_CHARS = 'urdl';
@@ -622,7 +634,11 @@ function secText(n) {
     bump: function () { tone(160, 120, 0.07, 'square', 0.03); },
     pop: function () { tone(420, 760, 0.09, 'triangle', 0.05); },
     tick: function () { tone(1250, 1250, 0.03, 'square', 0.02); },
-    fall: function () { tone(340, 55, 0.5, 'sawtooth', 0.11); noise(0.45, 0.1); },
+    fall: function (i) {
+      if (i === 1) { tone(520, 130, 0.32, 'square', 0.08); tone(190, 70, 0.42, 'triangle', 0.07); }
+      else if (i === 2) { tone(260, 720, 0.16, 'sine', 0.08); tone(760, 90, 0.38, 'sawtooth', 0.09); noise(0.3, 0.07); }
+      else { tone(340, 55, 0.5, 'sawtooth', 0.11); noise(0.45, 0.1); }
+    },
     win: function () { [523, 659, 784, 1046].forEach(function (f, i) { setTimeout(function () { tone(f, f, 0.16, 'sine', 0.06); }, i * 95); }); },
     lose: function () { [392, 311, 233].forEach(function (f, i) { setTimeout(function () { tone(f, f * 0.95, 0.22, 'triangle', 0.06); }, i * 130); }); }
   };
@@ -669,10 +685,15 @@ function secText(n) {
       '<g transform="translate(' + cellX(END) + ',' + cellY(END) + ')">' + cellIcon('flag', 74, 120) + '</g>' +
       '</g>' +
       '<g class="traps"></g><g class="fx"></g>' +
-      '<g class="token"><circle class="pulse-ring" r="30" fill="none" stroke="#c8ff3d" stroke-width="2.5"/>' +
-      '<circle r="29" fill="url(#' + u + '-tok)" filter="url(#' + u + '-glow)"/>' +
-      '<circle class="e1" cx="-9" cy="-3" r="6.4" fill="#101018"/><circle class="e2" cx="9" cy="-3" r="6.4" fill="#101018"/>' +
-      '<path d="M-8 11 Q0 19 8 11" stroke="#101018" stroke-width="4" fill="none" stroke-linecap="round"/></g>';
+      '<g class="token">' +
+      '<circle class="pulse-ring" r="34" fill="none" stroke="#c8ff3d" stroke-width="2.5"/>' +
+      '<path d="M-13 22 v11" stroke="#123300" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="M13 22 v11" stroke="#123300" stroke-width="8" stroke-linecap="round"/>' +
+      '<ellipse cx="0" cy="-2" rx="30" ry="28" fill="url(#' + u + '-tok)" filter="url(#' + u + '-glow)"/>' +
+      '<path d="M-3 -30 q4 -12 12 -8" stroke="#7fc400" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="-11" cy="-6" r="9.5" fill="#f8ffe8"/><circle cx="11" cy="-6" r="9.5" fill="#f8ffe8"/>' +
+      '<circle class="e1" cx="-10" cy="-5" r="4.6" fill="#101018"/><circle class="e2" cx="12" cy="-5" r="4.6" fill="#101018"/>' +
+      '<path d="M-8 12 Q0 20 8 12" stroke="#101018" stroke-width="4" fill="none" stroke-linecap="round"/></g>';
   };
   Board.prototype.setToken = function (cell, animate) {
     var t = this.token;
@@ -925,12 +946,42 @@ function secText(n) {
     paintSetup();
     show('setup');
   }
+  function pathClear(traps) {
+    var seen = {}, qq = [START]; seen[START] = 1;
+    while (qq.length) {
+      var cur = qq.shift();
+      if (cur === END) return true;
+      for (var d = 0; d < 4; d++) {
+        if (!canMove(cur, d)) continue;
+        var n = nb(cur, d);
+        if (seen[n] || traps.indexOf(n) >= 0) continue;
+        seen[n] = 1; qq.push(n);
+      }
+    }
+    return false;
+  }
+  function rowBlocked(traps) {
+    for (var y = 0; y < H; y++) {
+      var full = true;
+      for (var x = 0; x < W; x++) if (traps.indexOf(y * W + x) < 0) { full = false; break; }
+      if (full) return true;
+    }
+    return false;
+  }
+  function trapProblem(traps) {
+    if (rowBlocked(traps)) return 'rowBlocked';
+    if (!pathClear(traps)) return 'pathBlocked';
+    return '';
+  }
   function toggleTrap(c) {
     if (c === START || c === END) { sfx.bump(); toast(T('invalidCell')); return; }
     var i = setup.traps.indexOf(c);
     if (i >= 0) setup.traps.splice(i, 1);
     else {
       if (setup.traps.length >= TRAP_MAX) { sfx.bump(); toast(T('maxTraps')); return; }
+      var probe = setup.traps.concat([c]);
+      var problem = trapProblem(probe);
+      if (problem) { sfx.bump(); toast(T(problem), 2000); return; }
       setup.traps.push(c); sfx.pop();
     }
     setupBoard.setTraps(setup.traps);
@@ -1040,7 +1091,7 @@ function secText(n) {
     P.falls.push({ moves: P.moves.slice(), trap: cell, elapsed: Math.round(TIME - P.time), attempt: P.falls.length + 1 });
     P.spent[cell] = true;
     P.lives--; paintLives();
-    sfx.fall(); vibrate([0, 30, 50, 90]);
+    sfx.fall(P.traps.indexOf(cell) + 1); vibrate([0, 30, 50, 90]);
     playBoard.setTokenVisible(false);
     playBoard.revealTrap(cell);
     flash(); shakeBoard(playBoard.svg);
@@ -1136,7 +1187,7 @@ function secText(n) {
       replayBoard.setTokenVisible(false);
       replayBoard.revealTrap(r.trap);
       flash(); shakeBoard(replayBoard.svg);
-      sfx.fall(); vibrate([0, 30, 50, 90]);
+      sfx.fall(1); vibrate([0, 30, 50, 90]);
       R.timer = setTimeout(function () {
         openSheet({
           icon: 'laugh', title: T('laughTitle'),
