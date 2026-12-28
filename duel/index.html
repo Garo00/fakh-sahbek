@@ -199,9 +199,18 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
 .foot{gap:6px}
 .head h1{font-size:22px;margin:0 0 2px}
 .sub{font-size:13.5px;line-height:1.35;margin:0}
-.boardwrap{padding:6px 0 4px}
+.boardwrap{padding:4px 0 2px}
 .entries-hint{margin-bottom:0}
 .play-h1{font-size:24px;margin:4px 0 2px}
+/* the setup screen carries the palette and the two hint lines, so it is the screen
+   that loses the most height to chrome. Trim it so its board gets the same width
+   the run board gets. */
+@media (min-height:701px){
+  #scr-setup .foot{gap:5px}
+  #scr-setup #btn-claim{padding:11px 14px;font-size:15px}
+  #scr-setup .row .btn{padding:12px 14px;font-size:15.5px}
+  #scr-setup .hint{font-size:12.5px;line-height:1.3}
+}
 /* short screens: same idea, everything around the board gets tighter so the
    cells stay big enough to tap without the page ever scrolling. */
 @media (max-height:700px){
@@ -383,7 +392,7 @@ svg.board.moved .pulse-ring{display:none}
 .count-pill{padding:5px 12px;font-size:15px;flex:0 0 auto}
 .topbar.start{justify-content:flex-start;gap:8px}
 .duel-pill{padding:5px 12px;font-size:13px;font-weight:800;color:#c8ff3d}
-.palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 0 6px}
+.palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0}
 @media (max-width:359px){.palette{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .palette button{
   display:flex;align-items:center;gap:4px;padding:7px 6px;border-radius:12px;cursor:pointer;justify-content:center;
