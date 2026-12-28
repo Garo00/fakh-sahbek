@@ -142,6 +142,13 @@ svg.board.no-anim .token{transition:none}
 .sheet-title{font-size:24px;font-weight:900;margin:0 0 6px;line-height:1.2}
 .sheet-text{font-size:15px;color:#a9a9c2;margin:0 0 16px;line-height:1.65;font-weight:500}
 .sheet-actions{display:flex;flex-direction:column;gap:9px}
+.sheet-card-img{display:none;width:100%;max-height:34vh;object-fit:contain;border-radius:16px;margin:0 0 12px;background:#0b0b14}
+.sheet-card-img.on{display:block}
+.sheet-say{display:none;margin:0 0 12px}
+.sheet-say.on{display:block}
+.sheet-say input{width:100%;background:#0b0b14;border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:#fff;font-family:inherit;font-size:15px;font-weight:600;outline:none;text-align:right}
+.sheet-say input::placeholder{color:var(--muted);font-weight:500}
+.replay-say{margin:10px 0 0;padding:12px 16px;border-radius:16px;background:#12121d;border:1px solid var(--line);color:var(--lime);font-weight:700;font-size:15px;line-height:1.55;text-align:center}
 .sheet-link{display:none;margin:0 0 14px;background:#0b0b14;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .sheet-link.on{display:block}
 .sheet-link input{
@@ -398,6 +405,7 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
       </div>
       <h1 style="font-size:25px;margin:12px 0 4px" data-t="replayTitle">صاحبك طاح</h1>
       <p class="sub" id="replay-sub"></p>
+      <p class="replay-say" id="replay-say" hidden></p>
     </div>
     <div class="boardwrap"><svg id="svg-replay"></svg></div>
     <div class="foot"><p class="hint" data-t="replayHint">ها كيفاش طاح</p></div>
@@ -414,6 +422,8 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
     <div class="sheet-icon" id="sheet-icon"></div>
     <h2 class="sheet-title"></h2>
     <p class="sheet-text"></p>
+    <img class="sheet-card-img" id="sheet-card-img" alt="">
+    <div class="sheet-say" id="sheet-say"><input id="sheet-say-input" maxlength="60" autocomplete="off" dir="auto"></div>
     <div class="sheet-link" id="sheet-link"><div class="cap" data-t="linkLabel">الرابط</div><input readonly id="sheet-link-input"></div>
     <div class="sheet-actions"></div>
   </div>
@@ -575,7 +585,7 @@ var I18N = {
     declareUsed: 'صرّحت مرة واحدة فالجولة.',
     declareFar: 'العلامة دي بعيدة. اقرب منها الأول.',
     declareNoMark: 'مفيش علامة هنا. دوس على علامة قريبة منك.',
-    declareOff: 'اتلغى التصريح. كمّل جريك.',
+    declareOff: 'اتلغى التصريح. رجع للجري.',
     carryHint: 'من الجولة اللي فاتت معاك {n} كمان.',
     carryOwe: 'عليك عملة من الجولة اللي فاتت، فمعاك {n} بس.',
     carryOweMany: 'عليك {owed} من الجولة اللي فاتت، فمعاك {n} بس.',
@@ -587,6 +597,25 @@ var I18N = {
     claimBit: 'وقعت في الطريق اللي قال عليه، فخد عملة.',
     claimAvoided: 'كان في فخ في الطريق اللي قال عليه وما وقعتش فيه، فخسر عملة.',
     claimTrue: 'الطريق اللي قال عليه كان فاضي زي ما قال.',
+    sendBack: 'صيفط لصاحبك',
+    sendBackTitle: 'صيفطها لصاحبك',
+    sendBackText: 'ها كيفاش طحت فالفخاخ ديالو. زيد كلمة من عندك وصيفطها ليه.',
+    sendSayPh: 'كتب كلمة… (اختياري)',
+    sendGo: 'صيفط الصورة',
+    sendGoNo: 'نزّل الصورة وانسخ الرابط',
+    cardSaved: 'الصورة تنزّلت والرابط تنسخ',
+    cardFell: 'طاح!',
+    cardWon: 'عدّى عليك!',
+    cardTrap: 'الفخ: {t}',
+    cardSecs: 'صمد {n}',
+    cardPct: 'وصل {p}٪ من الطريق',
+    cardAll: 'داز الطريق كامل',
+    copyLink: 'انسخ الرابط',
+    retFellTitle: 'صاحبك طاح',
+    retHintFell: 'ها كيفاش طاح فالفخ',
+    retHintWon: 'ها كيفاش عدّى عليك',
+    retWonTitle: 'صاحبك عدّى عليك',
+    waBack: 'شوف كيفاش طحت فالفخاخ ديالك 😈\n',
     ptsTitle: 'نقطي',
     ptsToday: 'اليوم {n} من {cap} نقطة',
     ptsOwned: 'مفتوح',
@@ -624,7 +653,7 @@ var I18N = {
     powerReveal: 'اكشف فخ',
     powerShield: 'درع',
     noPower: 'بلا قوة',
-    shieldUsed: 'الدرع حمّاك من الوقعة',
+    shieldUsed: 'الدرع حماك من الوقعة',
     slowHit: 'وقعت! ناقص 5 ثواني',
     blindHit: 'وقعت! الشاشة مضببة',
     roundMine: 'الجولة لك!',
@@ -648,6 +677,25 @@ var I18N = {
     youSet: 'انتَ اللي بتحط الفخاخ',
   },
   en: {
+    sendBack: 'Send it back',
+    sendBackTitle: 'Send it back to him',
+    sendBackText: 'Here is how you fell in his traps. Add a line of your own and send it over.',
+    sendSayPh: 'Say something… (optional)',
+    sendGo: 'Share the card',
+    sendGoNo: 'Download the card and copy the link',
+    cardSaved: 'Card downloaded, link copied',
+    cardFell: 'He fell!',
+    cardWon: 'He got through!',
+    cardTrap: 'Trap: {t}',
+    cardSecs: 'Lasted {n}',
+    cardPct: '{p}% of the way',
+    cardAll: 'Made it all the way',
+    copyLink: 'Copy link',
+    retFellTitle: 'He fell',
+    retHintFell: "Here's how he fell",
+    retHintWon: 'Here is how he got through',
+    retWonTitle: 'He got through',
+    waBack: 'Look how I fell in your traps 😈\n',
     ptsTitle: 'My points',
     ptsToday: 'Today {n} of {cap}',
     ptsOwned: 'Owned',
@@ -776,6 +824,25 @@ var I18N = {
     sendFallText: 'Pour qu\'il voie de ses yeux comment tu es tombé.',
     revenge: 'Venge-toi',
     retry: 'Réessayer',
+    sendBack: 'Renvoyer chez lui',
+    sendBackTitle: 'Renvoie-lui ça',
+    sendBackText: 'Voilà comment tu es tombé dans ses pièges. Ajoute un mot et envoie.',
+    sendSayPh: 'Écris un mot… (facultatif)',
+    sendGo: 'Partager la carte',
+    sendGoNo: 'Télécharger la carte et copier le lien',
+    cardSaved: 'Carte téléchargée, lien copié',
+    cardFell: 'Il est tombé !',
+    cardWon: 'Il est passé !',
+    cardTrap: 'Piège : {t}',
+    cardSecs: 'A tenu {n}',
+    cardPct: '{p}% du chemin',
+    cardAll: 'A fait tout le chemin',
+    copyLink: 'Copier le lien',
+    retFellTitle: 'Il est tombé',
+    retHintFell: 'Voilà comment il est tombé',
+    retHintWon: 'Voilà comment il est passé',
+    retWonTitle: 'Il est passé',
+    waBack: 'Regarde comment je suis tombé dans tes pièges 😈\n',
     replayTitle: 'Il est tombé',
     replayBadge: 'Replay',
     replaySub: 'Essai {n} · tombé après {secs}',
@@ -842,6 +909,25 @@ var I18N = {
     sendFallText: 'Para que vea con sus ojos cómo caíste.',
     revenge: 'Véngate',
     retry: 'Reintentar',
+    sendBack: 'Devuélvele esto',
+    sendBackTitle: 'Devuélvele esto',
+    sendBackText: 'Así caíste en sus trampas. Añade una frase y mándalo.',
+    sendSayPh: 'Escribe algo… (opcional)',
+    sendGo: 'Compartir la tarjeta',
+    sendGoNo: 'Descargar la tarjeta y copiar el enlace',
+    cardSaved: 'Tarjeta descargada, enlace copiado',
+    cardFell: '¡Se cayó!',
+    cardWon: '¡Pasó!',
+    cardTrap: 'Trampa: {t}',
+    cardSecs: 'Aguantó {n}',
+    cardPct: '{p}% del camino',
+    cardAll: 'Hizo todo el camino',
+    copyLink: 'Copiar enlace',
+    retFellTitle: 'Se cayó',
+    retHintFell: 'Así se cayó',
+    retHintWon: 'Así pasó',
+    retWonTitle: 'Pasó',
+    waBack: 'Mira cómo caí en tus trampas 😈\n',
     replayTitle: 'Se cayó',
     replayBadge: 'Repetición',
     replaySub: 'Intento {n} · cayó a los {secs}',
@@ -1353,6 +1439,16 @@ function secText(n) {
     q('#sheet-icon').innerHTML = o.icon ? icon(o.icon) : '';
     q('.sheet-title', sh).textContent = o.title || '';
     q('.sheet-text', sh).textContent = o.text || '';
+    var cardEl = q('#sheet-card-img');
+    if (cardEl) {
+      if (o.card) { cardEl.src = o.card; cardEl.classList.add('on'); }
+      else { cardEl.removeAttribute('src'); cardEl.classList.remove('on'); }
+    }
+    var sayBox = q('#sheet-say');
+    if (sayBox) {
+      if (o.say) { sayBox.classList.add('on'); q('#sheet-say-input').placeholder = o.say; q('#sheet-say-input').value = ''; }
+      else sayBox.classList.remove('on');
+    }
     var linkBox = q('#sheet-link');
     if (o.link) { linkBox.classList.add('on'); q('#sheet-link-input').value = o.link; }
     else linkBox.classList.remove('on');
@@ -1470,6 +1566,11 @@ function secText(n) {
       var dd = dDec(p.get('d'));
       if (!dd) return { mode: 'home', bad: true, lang: lang };
       return { mode: 'duel', lang: lang, maze: 'n', duel: dd };
+    }
+    if (p.has('b')) {
+      var rb = retParse(p.get('b'));
+      if (!rb) return { mode: 'home', bad: true, lang: lang };
+      return { mode: 'ret', lang: 'ar', ret: rb };
     }
     var stRaw = p.get('st'), st = (stRaw === null || stRaw === '') ? null : parseInt(stRaw, 10);
     if (st !== null && (isNaN(st) || st < 0)) st = null;
@@ -2090,6 +2191,7 @@ function secText(n) {
        anything is decided, and every decider is still one set each */
     var over = D.r >= MATCH_MIN_ROUNDS && D.r % 2 === 0 && mine !== theirs;
     if (over) gained += ptsAward('match', mine > theirs);
+    var backRun = (!D.ai && D.runner !== 'ai') ? runOf(won) : null;   /* the run the friend just had, ready to send */
     var banked = Math.max(0, Math.min(2, budgetNow() - dUsed()));   /* what the setter did not spend rides on */
     var next = { r: D.r + 1, w: [theirs, mine], t: [], ty: [], e: Math.floor(Math.random() * entryCells().length), ph: 'set', p: -1, c: banked };
     var link = dLink(next);
@@ -2135,6 +2237,7 @@ function secText(n) {
       ];
       link = '';
     }
+    if (backRun) acts.unshift({ label: T('sendBack'), kind: 'wa', onClick: function () { closeSheet(); sendBackSheet(backRun); } });
     openSheet({
       icon: over ? (mine >= DUEL_WIN ? 'trophy' : 'burst') : (won ? 'trophy' : 'laugh'),
       title: over ? (mine >= DUEL_WIN ? T('matchWin') : T('matchLose')) : (won ? T('roundWinRunner') : T('roundWinSetter')),
@@ -2544,15 +2647,10 @@ function secText(n) {
     openSheet({ icon: ico, title: title, text: text, actions: acts });
   }
   function shareFall(f) {
-    var link = linkReplay(f, P.traps);
-    openSheet({
-      icon: 'laugh', title: T('sendFallTitle'),
-      text: T('sendFallText'),
-      link: link,
-      actions: [
-        { label: T('sendWa'), kind: 'wa', href: waHref(T('waFall') + link) },
-        { label: T('copy'), kind: 'ghost', onClick: function (e) { copyText(link, e.currentTarget); } }
-      ]
+    /* the same card the duel sends, for the plain set-and-share link */
+    sendBackSheet({
+      traps: P.traps.slice(), types: [], moves: f.moves.slice(),
+      trap: f.trap, elapsed: f.elapsed, attempt: f.attempt
     });
   }
 
@@ -2577,6 +2675,10 @@ function secText(n) {
     if (!ok || cur !== r.trap || cells.length < 2) { nav(''); return; }
     replayBoard.setTraps([r.trap]);
     q('#replay-sub').textContent = fmt(T('replaySub'), { n: r.attempt, secs: secText(r.elapsed) });
+    var say0 = q('#replay-say');
+    if (say0) { say0.textContent = ''; say0.hidden = true; }
+    var hint0 = q('#scr-replay .foot .hint');
+    if (hint0) hint0.textContent = T('replayHint');
     show('replay');
     var step = Math.max(95, Math.min(170, 2400 / cells.length));
     var k = 1;
@@ -2613,6 +2715,428 @@ function secText(n) {
     }, 260);
   }
 
+  /* ============ the run comes back ============
+     There is no server here, so the friend who runs the maze is the courier: the run
+     goes back as a picture through the phone's own share sheet (WhatsApp first) and as
+     a link that replays it on the setter's phone. Nothing here touches points, and the
+     board either side plays is untouched: this only reads the run that already happened. */
+  var M64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  var TY_COLOR = ['#ff4d5e', '#ffb02e', '#b06bff', '#6b6b8a', '#3ea8ff'];
+
+  /* three moves to a character: 6 bits, two bits each */
+  function packMoves(ms) {
+    var s = '', i, v;
+    for (i = 0; i < ms.length; i += 3) {
+      v = ((ms[i] || 0) & 3) | ((((ms[i + 1] || 0) & 3)) << 2) | ((((ms[i + 2] || 0) & 3)) << 4);
+      s += M64.charAt(v);
+    }
+    return s;
+  }
+  function unpackMoves(s, len) {
+    var out = [], i, v;
+    for (i = 0; i < s.length; i++) {
+      v = M64.indexOf(s.charAt(i));
+      if (v < 0) return null;
+      out.push(v & 3, (v >> 2) & 3, (v >> 4) & 3);
+    }
+    return out.slice(0, Math.max(0, len));
+  }
+  function pathCells(moves) {
+    var cur = START, cells = [START], i;
+    for (i = 0; i < moves.length; i++) {
+      if (!canMove(cur, moves[i])) return null;
+      cur = nb(cur, moves[i]);
+      cells.push(cur);
+    }
+    return cells;
+  }
+  function bfsLen(from, to) {
+    if (from === to) return 0;
+    var seen = {}, qq = [from], d, c, n;
+    seen[from] = 0;
+    while (qq.length) {
+      c = qq.shift();
+      for (d = 0; d < 4; d++) {
+        if (!canMove(c, d)) continue;
+        n = nb(c, d);
+        if (seen[n] !== undefined) continue;
+        seen[n] = seen[c] + 1;
+        if (n === to) return seen[n];
+        qq.push(n);
+      }
+    }
+    return null;
+  }
+  function farPct(cell) {
+    var full = bfsLen(START, END), left = bfsLen(cell, END);
+    if (!full || left === null) return 0;
+    return Math.max(0, Math.min(100, Math.round((full - left) / full * 100)));
+  }
+  function retSub(r) {
+    var pct = r.trap >= 0 ? farPct(r.trap) : 100;
+    if (r.trap >= 0) {
+      return fmt(T('cardTrap'), { t: typeNameOf(r) }) + ' · ' +
+        fmt(T('cardSecs'), { n: secText(r.elapsed) }) + ' · ' + fmt(T('cardPct'), { p: pct });
+    }
+    return fmt(T('cardSecs'), { n: secText(r.elapsed) }) + ' · ' + T('cardAll');
+  }
+
+  /* the run as it stands, taken the moment the round ends */
+  function runOf(won) {
+    var last = (P && P.falls && P.falls.length) ? P.falls[P.falls.length - 1] : null;
+    var run = {
+      traps: (D && D.t ? D.t.slice() : (P && P.traps ? P.traps.slice() : [])),
+      types: (D && D.ty ? D.ty.slice() : []),
+      won: !!won, trap: -1, moves: [], elapsed: 0, attempt: 1
+    };
+    if (!won && last) {
+      run.moves = last.moves.slice(); run.trap = last.trap; run.elapsed = last.elapsed; run.attempt = last.attempt;
+    } else {
+      run.moves = (P && P.moves ? P.moves.slice() : []);
+      run.elapsed = Math.max(0, Math.round(TIME - (P ? P.time : TIME)));
+      run.attempt = ((P && P.falls ? P.falls.length : 0) + 1);
+    }
+    if (run.trap >= 0) {
+      for (var k = 0; k < run.traps.length; k++) {
+        if (run.traps[k] === run.trap) run.typeName = T(TRAP_TYPES[(run.types[k] || 0) % TRAP_TYPES.length].key);
+      }
+    }
+    return run;
+  }
+
+  function retLink(run, msg) {
+    return baseURL() + '#b=' + dEnc({
+      v: 1, m: MZ.id, s: START_ENTRY, p: trapsStr(run.traps), y: (run.types || []).join(''),
+      r: packMoves(run.moves), n: run.moves.length, x: run.trap, e: run.elapsed, a: run.attempt,
+      t: (msg || '').slice(0, 60)
+    }) + '&l=' + LANG;
+  }
+  function parseTrapsLoose(s) {
+    if (!s) return null;
+    var parts = String(s).split('-'), out = [], i, n;
+    if (parts.length < 1 || parts.length > 8) return null;
+    for (i = 0; i < parts.length; i++) {
+      n = parseInt(parts[i], 36);
+      if (isNaN(n) || n < 0 || n >= N || n === START || n === END) return null;
+      if (out.indexOf(n) >= 0) return null;
+      out.push(n);
+    }
+    return out;
+  }
+  function retParse(v) {
+    var o = dDec(v);
+    if (!o || o.v !== 1) return null;
+    var maze = mazeIdFromHash(o.m || '');
+    setMaze(maze);
+    var st = o.s | 0;
+    if (st < 0 || st >= entryCells().length) st = 0;
+    WANT_ENTRY = st; START_ENTRY = st; setEntry(st);
+    var traps = parseTrapsLoose(o.p);
+    if (!traps) return null;
+    var n = Math.max(0, Math.min(400, o.n | 0));
+    var moves = unpackMoves(String(o.r || ''), n);
+    if (!moves || moves.length !== n) return null;
+    var cells = pathCells(moves);
+    if (!cells) return null;
+    var trap = (o.x === undefined || o.x === null) ? -1 : (o.x | 0);
+    if (trap >= 0) {
+      if (traps.indexOf(trap) < 0 || cells[cells.length - 1] !== trap) return null;
+    } else if (cells[cells.length - 1] !== END) return null;
+    var types = String(o.y || '').split('').map(function (c) { return (parseInt(c, 10) || 0) % TRAP_TYPES.length; });
+    var r = {
+      maze: maze, traps: traps, types: types, cells: cells, trap: trap,
+      elapsed: Math.max(0, Math.min(999, o.e | 0)), attempt: Math.max(1, o.a | 0),
+      msg: String(o.t || '').slice(0, 60), entry: st
+    };
+    if (trap >= 0) {
+      for (var k = 0; k < traps.length; k++) {
+        if (traps[k] === trap) r.typeName = T(TRAP_TYPES[(types[k] || 0) % TRAP_TYPES.length].key);
+      }
+    }
+    return r;
+  }
+
+  /* ---------- the card ---------- */
+  function rrect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+  function wrapLines(g, text, maxW, maxLines) {
+    var words = String(text).split(/\s+/), lines = [], cur = '', i, t;
+    for (i = 0; i < words.length; i++) {
+      t = cur ? cur + ' ' + words[i] : words[i];
+      if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = words[i]; }
+      else cur = t;
+    }
+    if (cur) lines.push(cur);
+    if (lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      while (lines[maxLines - 1].length > 2 && g.measureText(lines[maxLines - 1] + '…').width > maxW) {
+        lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1);
+      }
+      lines[maxLines - 1] += '…';
+    }
+    return lines;
+  }
+  function typeNameOf(run) {
+    var k, nm;
+    if (run.trap >= 0) {
+      for (k = 0; k < run.traps.length; k++) {
+        if (run.traps[k] === run.trap) {
+          /* «الفخ: فخ بطيء» reads badly, so the card says «الفخ: بطيء» */
+          return T(TRAP_TYPES[(run.types[k] || 0) % TRAP_TYPES.length].key).replace(/^فخ\s+/, '');
+        }
+      }
+    }
+    nm = T('trapBasic');
+    return nm.replace(/^فخ\s+/, '');
+  }
+  function cardMaze(g, run) {
+    var boxW = 660, boxH = 780, mw = W * 100, mh = H * 100;
+    var s = Math.min(boxW / mw, boxH / mh);
+    var pw = mw * s, ph = mh * s;
+    var x0 = 540 - pw / 2, y0 = 296 + (boxH - ph) / 2;
+    var x, y, c, w, cells, i, ty, fx, fy, a;
+    rrect(g, x0 - 26, y0 - 26, pw + 52, ph + 52, 34);
+    g.fillStyle = '#0b0b13'; g.fill();
+    g.strokeStyle = '#23233a'; g.lineWidth = 3; g.stroke();
+    /* walls, the same bit mask the board draws */
+    g.beginPath();
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      c = y * W + x; w = WALLS[c];
+      var lx = x0 + x * 100 * s, ly = y0 + y * 100 * s, step = 100 * s;
+      if (w & 1) { g.moveTo(lx, ly); g.lineTo(lx + step, ly); }
+      if (w & 8) { g.moveTo(lx, ly); g.lineTo(lx, ly + step); }
+      if (y === H - 1 && (w & 4)) { g.moveTo(lx, ly + step); g.lineTo(lx + step, ly + step); }
+      if (x === W - 1 && (w & 2)) { g.moveTo(lx + step, ly); g.lineTo(lx + step, ly + step); }
+    }
+    g.strokeStyle = '#4b4b70'; g.lineWidth = Math.max(4, 11 * s); g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke();
+    function px(cell) { return x0 + cellX(cell) * s; }
+    function py(cell) { return y0 + cellY(cell) * s; }
+    /* the way in */
+    g.beginPath(); g.arc(px(START), py(START), 15 * s, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(200,255,61,.22)'; g.fill();
+    g.strokeStyle = 'rgba(200,255,61,.55)'; g.lineWidth = 3; g.stroke();
+    /* the path they walked */
+    cells = pathCells(run.moves || []);
+    if (cells && cells.length > 1) {
+      g.beginPath();
+      g.moveTo(px(cells[0]), py(cells[0]));
+      for (i = 1; i < cells.length; i++) g.lineTo(px(cells[i]), py(cells[i]));
+      g.strokeStyle = 'rgba(200,255,61,.8)'; g.lineWidth = Math.max(4, 13 * s); g.stroke();
+    }
+    /* the traps */
+    for (i = 0; i < run.traps.length; i++) {
+      ty = (run.types[i] || 0) % TRAP_TYPES.length;
+      g.beginPath(); g.arc(px(run.traps[i]), py(run.traps[i]), Math.max(6, 20 * s), 0, Math.PI * 2);
+      g.fillStyle = TY_COLOR[ty] || TY_COLOR[0];
+      g.globalAlpha = (run.traps[i] === run.trap) ? 1 : 0.7;
+      g.fill();
+      g.globalAlpha = 1;
+    }
+    /* the exit */
+    g.beginPath(); g.arc(px(END), py(END), Math.max(5, 18 * s), 0, Math.PI * 2);
+    g.fillStyle = '#c8ff3d'; g.fill();
+    /* where it ended */
+    if (run.trap >= 0) {
+      fx = px(run.trap); fy = py(run.trap);
+      g.strokeStyle = '#ff4d5e'; g.lineWidth = 5;
+      for (a = 0; a < 8; a++) {
+        g.beginPath();
+        g.moveTo(fx + Math.cos(a * Math.PI / 4) * 24 * s, fy + Math.sin(a * Math.PI / 4) * 24 * s);
+        g.lineTo(fx + Math.cos(a * Math.PI / 4) * 42 * s, fy + Math.sin(a * Math.PI / 4) * 42 * s);
+        g.stroke();
+      }
+      g.beginPath(); g.arc(fx, fy, Math.max(8, 26 * s), 0, Math.PI * 2);
+      g.fillStyle = '#ff4d5e'; g.fill();
+      g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.stroke();
+    }
+  }
+  function runCard(run, msg) {
+    var cv = document.createElement('canvas');
+    cv.width = 1080; cv.height = 1350;
+    var g = cv.getContext('2d'), rg, t1, t2, w1, w2, sx, lines, i, pct;
+    g.fillStyle = '#08080f'; g.fillRect(0, 0, 1080, 1350);
+    rg = g.createRadialGradient(540, 30, 40, 540, 30, 1260);
+    rg.addColorStop(0, '#1e1e30'); rg.addColorStop(1, '#08080f');
+    g.fillStyle = rg; g.fillRect(0, 0, 1080, 1350);
+    g.direction = 'rtl';
+    g.textBaseline = 'alphabetic';
+    g.textAlign = 'right';
+    /* the wordmark */
+    t1 = 'فخ '; t2 = 'صاحبك';
+    g.font = '900 52px Cairo, system-ui, sans-serif';
+    w1 = g.measureText(t1).width; w2 = g.measureText(t2).width;
+    sx = 540 + (w1 + w2) / 2;
+    g.fillStyle = '#c8ff3d'; g.fillText(t1, sx, 118);
+    g.fillStyle = '#ffffff'; g.fillText(t2, sx - w1, 118);
+    /* the verdict, shrunk until it fits the card */
+    g.textAlign = 'center';
+    var verdict = run.trap >= 0 ? T('cardFell') : T('cardWon'), vs = 116;
+    g.font = '900 ' + vs + 'px Cairo, system-ui, sans-serif';
+    while (g.measureText(verdict).width > 960 && vs > 56) {
+      vs -= 4;
+      g.font = '900 ' + vs + 'px Cairo, system-ui, sans-serif';
+    }
+    g.fillStyle = run.trap >= 0 ? '#ff4d5e' : '#c8ff3d';
+    g.fillText(verdict, 540, 250);
+    /* the board */
+    cardMaze(g, run);
+    /* the numbers */
+    g.font = '800 44px Cairo, system-ui, sans-serif';
+    g.fillStyle = '#e8e8f2';
+    pct = run.trap >= 0 ? farPct(run.trap) : 100;
+    g.fillText(run.trap >= 0
+      ? fmt(T('cardTrap'), { t: typeNameOf(run) })
+      : fmt(T('cardSecs'), { n: secText(run.elapsed) }), 540, 1146);
+    g.font = '700 38px Cairo, system-ui, sans-serif';
+    g.fillStyle = '#a9a9c2';
+    g.fillText(run.trap >= 0
+      ? fmt(T('cardSecs'), { n: secText(run.elapsed) }) + ' · ' + fmt(T('cardPct'), { p: pct })
+      : T('cardAll'), 540, 1200);
+    /* their words */
+    if (msg) {
+      g.font = '700 36px Cairo, system-ui, sans-serif';
+      lines = wrapLines(g, msg, 880, 2);
+      g.fillStyle = '#c8ff3d';
+      for (i = 0; i < lines.length; i++) g.fillText(lines[i], 540, 1258 + i * 44);
+    }
+    g.font = '600 24px Cairo, system-ui, sans-serif';
+    g.fillStyle = '#5c5c78';
+    g.textAlign = 'center';
+    g.fillText('garo00.github.io/fakh-sahbek/duel', 540, 1338);
+    return cv;
+  }
+  function cardBlob(cv) {
+    var d = cv.toDataURL('image/png');
+    var b = atob(d.slice(d.indexOf(',') + 1)), n = b.length, u = new Uint8Array(n), i;
+    for (i = 0; i < n; i++) u[i] = b.charCodeAt(i);
+    return new Blob([u], { type: 'image/png' });
+  }
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+  }
+  function fileShareOk() {
+    try {
+      var f = new File([new Blob(['x'], { type: 'image/png' })], 'a.png', { type: 'image/png' });
+      return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [f] }));
+    } catch (e) { return false; }
+  }
+  function canShareFiles(file) {
+    try { return !!(file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })); }
+    catch (e) { return false; }
+  }
+  function sayInput() {
+    var el = q('#sheet-say-input');
+    return el ? String(el.value || '').trim().slice(0, 60) : '';
+  }
+  function shareRun(run, btn) {
+    var msg = sayInput();
+    var text = T('waBack') + retLink(run, msg);
+    var cv = runCard(run, msg);            /* drawn here, inside the tap, so the gesture survives */
+    var blob = cardBlob(cv);
+    var file = null;
+    try { file = new File([blob], 'fakh-sahbek.png', { type: 'image/png' }); } catch (e) {}
+    if (canShareFiles(file)) {
+      navigator.share({ files: [file], text: text }).catch(function () {});
+      return;
+    }
+    downloadBlob(blob, 'fakh-sahbek.png');
+    copyText(text, btn);
+    toast(T('cardSaved'), 2200);
+  }
+  function sendBackSheet(run) {
+    var cv = runCard(run, '');
+    var label = fileShareOk() ? T('sendGo') : T('sendGoNo');
+    openSheet({
+      icon: 'laugh', title: T('sendBackTitle'), text: T('sendBackText'),
+      card: cv.toDataURL('image/png'),
+      say: T('sendSayPh'),
+      actions: [
+        { label: label, kind: 'primary', onClick: function (e) { shareRun(run, e.currentTarget); } },
+        { label: T('copyLink'), kind: 'ghost', onClick: function (e) { copyText(T('waBack') + retLink(run, sayInput()), e.currentTarget); } },
+        { label: T('close'), kind: 'soft', onClick: function () { closeSheet(); } }
+      ]
+    });
+    var inp = q('#sheet-say-input');
+    if (inp) {
+      var tmr = null;
+      inp.addEventListener('input', function () {
+        clearTimeout(tmr);
+        tmr = setTimeout(function () {
+          var img = q('#sheet-card-img');
+          if (img) img.src = runCard(run, sayInput()).toDataURL('image/png');
+        }, 220);
+      });
+    }
+  }
+
+  /* ---------- watching it back ---------- */
+  function startReturn(r) {
+    clearTimeout(R.timer);
+    if (!replayBoard) replayBoard = new Board(q('#svg-replay'));
+    replayBoard.setMaze(MZ.id);
+    replayBoard.setEntries(entryCells(), START_ENTRY);
+    replayBoard.clearFx();
+    replayBoard.setTypedTraps(r.traps, r.types);
+    replayBoard.setTokenVisible(true);
+    replayBoard.setToken(START, false);
+    replayBoard.clearTrail();
+    replayBoard.face(1);
+    var h1 = q('#scr-replay h1');
+    if (h1) h1.textContent = r.trap >= 0 ? T('retFellTitle') : T('retWonTitle');
+    q('#replay-sub').textContent = retSub(r);
+    var say = q('#replay-say');
+    if (say) { say.textContent = r.msg ? '«' + r.msg + '»' : ''; say.hidden = !r.msg; }
+    var hint = q('#scr-replay .foot .hint');
+    if (hint) hint.textContent = r.trap >= 0 ? T('retHintFell') : T('retHintWon');
+    show('replay');
+    var cells = r.cells, step = Math.max(95, Math.min(170, 2400 / cells.length)), k = 1;
+    (function next() {
+      if (k >= cells.length) { finishReturn(r); return; }
+      var prev = cells[k - 1], now = cells[k];
+      var dx = (now % W) - (prev % W), dy = Math.floor(now / W) - Math.floor(prev / W);
+      var di = dx > 0 ? 1 : dx < 0 ? 3 : dy > 0 ? 2 : 0;
+      replayBoard.setToken(now, true);
+      replayBoard.pushTrail(now);
+      replayBoard.face(di);
+      sfx.step();
+      k++;
+      R.timer = setTimeout(next, step);
+    })();
+  }
+  function finishReturn(r) {
+    R.timer = setTimeout(function () {
+      if (r.trap >= 0) {
+        replayBoard.revealTrap(r.trap);
+        flash(); shakeBoard(replayBoard.svg);
+        sfx.fall(1); vibrate([0, 30, 50, 90]);
+      } else {
+        sfx.win(); vibrate([0, 40, 60, 40, 60, 140]);
+      }
+      R.timer = setTimeout(function () {
+        openSheet({
+          icon: r.trap >= 0 ? 'laugh' : 'trophy',
+          title: r.trap >= 0 ? T('retFellTitle') : T('retWonTitle'),
+          text: retSub(r) + (r.msg ? '\n«' + r.msg + '»' : ''),
+          actions: [
+            { label: T('yourTurn'), kind: 'primary', onClick: function () { closeSheet(); nav('#s&m=' + startMazeId() + '&l=' + LANG); } },
+            { label: T('replayAgain'), kind: 'ghost', onClick: function () { closeSheet(); startReturn(r); } }
+          ]
+        });
+      }, 900);
+    }, 240);
+  }
+
   /* ============ routing ============ */
   function route() {
     closeSheet();
@@ -2630,6 +3154,7 @@ function secText(n) {
     if (r.mode === 'duel') { startDuel(r.duel); return; }
     if (r.mode === 'play') { resetPlay(r.traps); return; }
     if (r.mode === 'replay') { startReplay(r); return; }
+    if (r.mode === 'ret') { startReturn(r.ret); return; }
     if (r.mode === 'pts') { show('pts'); paintPts(); return; }
     if (r.mode === 'setup') { startSetup(r.traps); if (r.fresh) syncHashEntry(); return; }
     show('home');
@@ -2736,7 +3261,15 @@ function secText(n) {
       finally { D = save; }
       return out;
     },
-    lives: function () { return P ? P.lives : null; }
+    lives: function () { return P ? P.lives : null; },
+    retBuild: function (run, msg) { return retLink(run, msg || ''); },
+    retCard: function (run, msg) { return runCard(run, msg || ''); },
+    retParse: function (v) { return retParse(v); },
+    retSub: function (r) { return retSub(r); },
+    fileShareOk: function () { return fileShareOk(); },
+    runOf: function (won) { return runOf(!!won); },
+    retSheet: function (run) { sendBackSheet(run); },
+    dLinkOf: function (o) { return dLink(o); }
   };
 })();
 
