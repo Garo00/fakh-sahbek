@@ -272,6 +272,21 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
   #scr-play .hint{font-size:11.5px;line-height:1.25}
   #scr-play .btn-sm{padding:9px 10px;font-size:13.5px}
 }
+/* ---------- points and shop ---------- */
+.pts-badge{position:absolute;top:calc(10px + env(safe-area-inset-top));inset-inline-end:16px;height:40px;padding:0 14px;gap:6px;font-size:15px;font-weight:900;border:1px solid rgba(200,255,61,.45);color:#eaffb0;cursor:pointer}
+.pts-badge[hidden]{display:none}
+.pts-bal-pill{font-size:15px;font-weight:900;color:#eaffb0;gap:6px}
+.pts-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding:6px 0 4px}
+.pts-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.pts-row.on{border-color:rgba(200,255,61,.45);background:rgba(200,255,61,.06)}
+.pts-nm{flex:1;min-width:0;text-align:start}
+.pts-nm b{display:block;font-size:14.5px;font-weight:800;line-height:1.3}
+.pts-nm span{display:block;font-size:12px;color:var(--muted);font-weight:600;line-height:1.35;margin-top:2px}
+.pts-buy{flex:0 0 auto;border:0;border-radius:12px;padding:10px 12px;font-family:inherit;font-weight:900;font-size:14px;background:linear-gradient(180deg,#d6ff62,var(--lime2));color:#0b1400;cursor:pointer;min-width:64px;display:flex;align-items:center;gap:4px;justify-content:center}
+.pts-buy span{font-size:12px;opacity:.75}
+.pts-buy[disabled]{opacity:.4;cursor:default}
+.pts-own{flex:0 0 auto;font-size:13px;font-weight:900;color:var(--lime)}
+.pts-fine{font-size:11.5px;color:var(--muted)}
 /* ---------- reserved ad slot ---------- */
 :root{--ad-band:56px}
 .ad-slot{
@@ -307,6 +322,27 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
     </div>
     <button type="button" class="ghost-btn" id="btn-mute" aria-label="sound" style="position:absolute;top:calc(10px + env(safe-area-inset-top));inset-inline-start:16px"><span class="ic-wrap" id="mute-ic"></span></button>
     <button type="button" class="ghost-btn" id="btn-help" aria-label="help" style="position:absolute;top:calc(10px + env(safe-area-inset-top));inset-inline-start:66px;font-size:17px;font-weight:800">؟</button>
+    <button type="button" class="pill pts-badge" id="btn-pts" hidden><span>⭐</span><span id="pts-badge">0</span></button>
+  </section>
+
+  <!-- POINTS + SHOP -->
+  <section id="scr-pts" class="screen">
+    <div class="head">
+      <div class="topbar">
+        <button type="button" class="ghost-btn" id="btn-pts-back" aria-label="back">›</button>
+        <div class="pill pts-bal-pill"><span>⭐</span><span id="pts-bal">0</span></div>
+      </div>
+      <div class="hrow">
+        <h1 id="pts-title" data-t="ptsTitle">نقطي</h1>
+      </div>
+      <p class="sub" id="pts-today"></p>
+      <div class="progress"><i id="pts-bar"></i></div>
+    </div>
+    <div class="pts-list" id="pts-list"></div>
+    <div class="foot">
+      <p class="hint" id="pts-fair"></p>
+      <p class="hint pts-fine" id="pts-how"></p>
+    </div>
   </section>
 
   <!-- SETUP -->
@@ -551,6 +587,25 @@ var I18N = {
     claimBit: 'وقعت في الطريق اللي قال عليه، فخد عملة.',
     claimAvoided: 'كان في فخ في الطريق اللي قال عليه وما وقعتش فيه، فخسر عملة.',
     claimTrue: 'الطريق اللي قال عليه كان فاضي زي ما قال.',
+    ptsTitle: 'نقطي',
+    ptsToday: 'اليوم {n} من {cap} نقطة',
+    ptsOwned: 'مفتوح',
+    ptsBought: 'تفتح!',
+    ptsNoMoney: 'ما عندكش نقط كفاية.',
+    ptsGain: '+{n} نقطة',
+    ptsFair: 'كل شي كيتشرا هنا كيخدم فالمستويات وفمبارزة الكمبيوتر. فالمبارزة مع صاحبك، الجوج كيلعبو بنفس الفخاخ ونفس القواعد.',
+    ptsHow: 'كيفاش تجمع النقط: كل جولة تلعبها +2، كل جولة تربحها +5، تربح المبارزة +15، أول فوز فالنهار +25، 3 فوز ورا بعض +10، 5 ورا بعض +20. الحد اليومي {cap} نقطة.',
+    ptsLocal: 'النقط محفوظة فهاد الجهاز بوحده، ماشي فحساب.',
+    itemSlow: 'فخ بطيء رخيص',
+    itemSlowD: 'فمبارزة الكمبيوتر: الفخ البطيء كيولي بعملة وحدة بدل جوج.',
+    itemBlind: 'فخ أعمى رخيص',
+    itemBlindD: 'فمبارزة الكمبيوتر: الفخ الأعمى كيولي بعملتين بدل تلاتة.',
+    itemCoin: 'عملة زيادة',
+    itemCoinD: 'فمبارزة الكمبيوتر: 5 عملات فكل جولة بدل 4.',
+    itemTime: 'وقت زيادة',
+    itemTimeD: 'فاللعبة السريعة: 40 ثانية بدل 30.',
+    itemLife: 'محاولة زيادة',
+    itemLifeD: 'فاللعبة السريعة: 4 محاولات بدل 3.',
     keepOneFree: 'لازم تسيب طريق واحد فاضي. الفخاخ ما تسدّش كل الطرق.',
     doorHint: 'الرقم على كل باب: عدد الفخاخ الحقيقية في أول الطريق. اختار الأخف.',
     fallBack: 'رجعت للبداية.',
@@ -593,6 +648,25 @@ var I18N = {
     youSet: 'انتَ اللي بتحط الفخاخ',
   },
   en: {
+    ptsTitle: 'My points',
+    ptsToday: 'Today {n} of {cap}',
+    ptsOwned: 'Owned',
+    ptsBought: 'Unlocked!',
+    ptsNoMoney: 'Not enough points.',
+    ptsGain: '+{n} points',
+    ptsFair: 'Everything here works in the solo levels and against the computer. In a duel with your friend you both play the same traps and the same rules.',
+    ptsHow: 'How points come in: every round you play +2, every round you win +5, a match win +15, first win of the day +25, three wins in a row +10, five in a row +20. Daily cap {cap}.',
+    ptsLocal: 'Points live on this device only, not on an account.',
+    itemSlow: 'Cheaper slow trap',
+    itemSlowD: 'Against the computer: the slow trap costs 1 coin instead of 2.',
+    itemBlind: 'Cheaper blind trap',
+    itemBlindD: 'Against the computer: the blind trap costs 2 coins instead of 3.',
+    itemCoin: 'Extra coin',
+    itemCoinD: 'Against the computer: 5 coins a round instead of 4.',
+    itemTime: 'More time',
+    itemTimeD: 'In the quick game: 40 seconds instead of 30.',
+    itemLife: 'Extra attempt',
+    itemLifeD: 'In the quick game: 4 attempts instead of 3.',
     dir: 'ltr', name: 'English', code: 'EN',
     title: 'Trap Your Friend',
     tagline: 'Hide traps in the maze, send the link to a friend, and watch him fall.',
@@ -1268,7 +1342,7 @@ function secText(n) {
     setTimeout(function () { svg.classList.remove('shake'); }, 450);
   }
   function show(name) {
-    ['home', 'setup', 'play', 'replay'].forEach(function (k) {
+    ['home', 'setup', 'play', 'replay', 'pts'].forEach(function (k) {
       var s = q('#scr-' + k);
       if (s) s.classList.toggle('on', k === name);
     });
@@ -1388,6 +1462,7 @@ function secText(n) {
   function parseHash() {
     var h = location.hash.replace(/^#/, '');
     if (!h) return { mode: 'home' };
+    if (h === 'pts') return { mode: 'pts', lang: new URLSearchParams(h).get('l') || '' };
     var p = new URLSearchParams(h);
     var lang = p.get('l') || '';
     var maze = mazeIdFromHash(p.get('m') || '');
@@ -1436,6 +1511,101 @@ function secText(n) {
     if (location.hash === hash) route(); else location.hash = hash;
   }
 
+  /* ============ points and the shop ============
+     Points are earned by playing and spent on solo content only: the quick game and
+     the computer duel. A duel with a friend never takes anything from here, so a
+     friend who has played less never faces a board he could not build himself.
+     Everything lives in localStorage, which the player can edit. That is fine while
+     points buy nothing but in-game things, and it is not a claim of security. */
+  var PTS_KEY = 'fakh.pts', PTS_CAP = 120;
+  var EARN = { round: 2, win: 5, match: 15, firstWin: 25, streak3: 10, streak5: 20 };
+  var PTS_ITEMS = [
+    { id: 'slow', cost: 90, name: 'itemSlow', desc: 'itemSlowD' },
+    { id: 'time', cost: 120, name: 'itemTime', desc: 'itemTimeD' },
+    { id: 'life', cost: 140, name: 'itemLife', desc: 'itemLifeD' },
+    { id: 'blind', cost: 160, name: 'itemBlind', desc: 'itemBlindD' },
+    { id: 'coin', cost: 300, name: 'itemCoin', desc: 'itemCoinD' }
+  ];
+  var PTS = { v: 1, bal: 0, earned: 0, spent: 0, day: '', today: 0, lastDay: '', streak: 0, winRun: 0, own: {} };
+  function ptsDay() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function ptsSave() { try { localStorage.setItem(PTS_KEY, JSON.stringify(PTS)); } catch (e) {} }
+  function ptsLoad() {
+    try {
+      var o = JSON.parse(localStorage.getItem(PTS_KEY) || 'null');
+      if (o && typeof o === 'object') {
+        PTS.bal = Math.max(0, o.bal | 0); PTS.earned = Math.max(0, o.earned | 0);
+        PTS.spent = Math.max(0, o.spent | 0); PTS.day = o.day || ''; PTS.today = Math.max(0, o.today | 0);
+        PTS.lastDay = o.lastDay || ''; PTS.streak = Math.max(0, o.streak | 0);
+        PTS.winRun = Math.max(0, o.winRun | 0); PTS.own = (o.own && typeof o.own === 'object') ? o.own : {};
+      }
+    } catch (e) {}
+    if (PTS.day !== ptsDay()) { PTS.day = ptsDay(); PTS.today = 0; }
+    ptsSave();
+  }
+  function ptsOwn(id) { return !!PTS.own[id]; }
+  /* returns the points actually credited: the daily cap is a hard stop */
+  function ptsAward(kind, won) {
+    var t = ptsDay(), add = 0;
+    if (PTS.day !== t) { PTS.day = t; PTS.today = 0; }
+    if (kind === 'round') {
+      add += EARN.round;
+      if (won) {
+        add += EARN.win;
+        PTS.winRun = (PTS.winRun || 0) + 1;
+        if (PTS.winRun === 3) add += EARN.streak3;
+        if (PTS.winRun === 5) add += EARN.streak5;
+        if (PTS.lastDay !== t) { add += EARN.firstWin; PTS.lastDay = t; PTS.streak = (PTS.streak || 0) + 1; }
+      } else PTS.winRun = 0;
+    } else if (kind === 'match' && won) add += EARN.match;
+    var room = PTS_CAP - PTS.today;
+    if (add > room) add = room > 0 ? room : 0;
+    if (add > 0) { PTS.today += add; PTS.bal += add; PTS.earned += add; }
+    ptsSave();
+    if (add > 0) paintPtsBadge();
+    return add;
+  }
+  /* what the shop changes, and where: solo only */
+  function soloTime() { return (D && D.ph === 'run') ? TIME : TIME + (ptsOwn('time') ? 10 : 0); }
+  function soloLives() { return (D && D.ph === 'run') ? LIVES : LIVES + (ptsOwn('life') ? 1 : 0); }
+  function costOf(i) {
+    var c = TRAP_TYPES[i].cost;
+    if (D && D.ai) { if (i === 1 && ptsOwn('slow')) c -= 1; if (i === 2 && ptsOwn('blind')) c -= 1; }
+    return c;
+  }
+  function soloBudget() { return DUEL_BUDGET + ((D && D.ai && ptsOwn('coin')) ? 1 : 0); }
+  function paintPtsBadge() {
+    var b = q('#btn-pts');
+    if (b) { b.hidden = false; q('#pts-badge').textContent = PTS.bal; }
+  }
+  function paintPts() {
+    q('#pts-bal').textContent = PTS.bal;
+    q('#pts-today').textContent = fmt(T('ptsToday'), { n: PTS.today, cap: PTS_CAP });
+    q('#pts-bar').style.width = Math.max(0, Math.min(100, PTS.today / PTS_CAP * 100)) + '%';
+    var html = '', i;
+    for (i = 0; i < PTS_ITEMS.length; i++) {
+      var it = PTS_ITEMS[i], own = ptsOwn(it.id);
+      html += '<div class="pts-row' + (own ? ' on' : '') + '">' +
+        '<div class="pts-nm"><b>' + T(it.name) + '</b><span>' + T(it.desc) + '</span></div>' +
+        (own ? '<div class="pts-own">' + T('ptsOwned') + '</div>'
+          : '<button type="button" class="pts-buy" data-id="' + it.id + '"' + (PTS.bal < it.cost ? ' disabled' : '') + '><span>⭐</span>' + it.cost + '</button>') +
+        '</div>';
+    }
+    q('#pts-list').innerHTML = html;
+    var bs = q('#pts-list').querySelectorAll('.pts-buy'), k;
+    for (k = 0; k < bs.length; k++) bs[k].addEventListener('click', ptsBuy);
+    q('#pts-fair').textContent = T('ptsFair');
+    q('#pts-how').textContent = fmt(T('ptsHow'), { cap: PTS_CAP }) + ' ' + T('ptsLocal');
+    paintPtsBadge();
+  }
+  function ptsBuy(e) {
+    var id = e.currentTarget.getAttribute('data-id'), it = null, i;
+    for (i = 0; i < PTS_ITEMS.length; i++) if (PTS_ITEMS[i].id === id) it = PTS_ITEMS[i];
+    if (!it || ptsOwn(id)) return;
+    if (PTS.bal < it.cost) { toast(T('ptsNoMoney'), 1600); return; }
+    PTS.bal -= it.cost; PTS.spent += it.cost; PTS.own[id] = 1; ptsSave();
+    sfx.pop(); toast(T('ptsBought'), 1400); paintPts();
+  }
+
   /* ============ duel (strategy v0.1) ============ */
   var DUEL_BUDGET = 4, DUEL_POWER_COINS = 3, DUEL_WIN = 2;   /* traps stay armed all round, so the trapper covers 4 of 5 ways */
   var MATCH_MIN_ROUNDS = 4;                                  /* set, run, set, run before anyone can win */
@@ -1465,13 +1635,13 @@ function secText(n) {
   }
   function dLink(o) { return baseURL() + '#d=' + dEnc(o) + '&m=' + MZ.id; }
   function ltr(x) { return '\u2066' + x + '\u2069'; }   /* keep "1 - 0" in that order inside right-to-left text */
-  function dUsed() { var s = 0, i; for (i = 0; i < D.ty.length; i++) s += TRAP_TYPES[D.ty[i] || 0].cost; return s; }
+  function dUsed() { var s = 0, i; for (i = 0; i < D.ty.length; i++) s += costOf(D.ty[i] || 0); return s; }
   /* a failed bluff takes a coin off the board the trapper is about to place, and it always
      takes one: the debt stacks instead of flooring at one coin, so a trapper already at -1
      cannot lie for free. The floor only keeps him able to place one basic trap. */
   var CARRY_MIN = 1 - DUEL_BUDGET;
   function clampCarry(v) { v = v | 0; return v < CARRY_MIN ? CARRY_MIN : (v > 2 ? 2 : v); }
-  function budgetNow() { var b = DUEL_BUDGET + (D && D.carry ? D.carry : 0); return b < 1 ? 1 : b; }
+  function budgetNow() { var b = soloBudget() + (D && D.carry ? D.carry : 0); return b < 1 ? 1 : b; }
   function dLeft() { return budgetNow() - dUsed(); }
   function freshDuel(ai) { return { r: 1, w: [0, 0], t: [], ty: [], e: Math.floor(Math.random() * 3), ph: 'set', p: -1, a: ai ? 1 : 0 }; }
 
@@ -1703,7 +1873,7 @@ function secText(n) {
       for (k = 0; k < D.ty.length; k++) if (D.ty[k] === i) n++;
       html += '<button type="button" class="pal' + (D_SEL === i ? ' on' : '') + '" data-i="' + i + '">' +
         '<span class="pal-n">' + T(TRAP_TYPES[i].key) + '</span>' +
-        '<span class="pal-c">' + (TRAP_TYPES[i].cost === 0 ? T('free') : TRAP_TYPES[i].cost) + '</span>' +
+        '<span class="pal-c">' + (costOf(i) === 0 ? T('free') : costOf(i)) + '</span>' +
         '<span class="pal-x">' + (n ? '×' + n : '') + '</span></button>';
     }
     pal.innerHTML = html;
@@ -1914,10 +2084,12 @@ function secText(n) {
     var claim = settleClaim();
     var humanWon = (D.runner === 'ai') ? !won : won;
     D.w[humanWon ? 0 : 1]++;
+    var gained = ptsAward('round', humanWon);
     var mine = D.w[0], theirs = D.w[1];
     /* four rounds, then a pair at a time: both players set twice and run twice before
        anything is decided, and every decider is still one set each */
     var over = D.r >= MATCH_MIN_ROUNDS && D.r % 2 === 0 && mine !== theirs;
+    if (over) gained += ptsAward('match', mine > theirs);
     var banked = Math.max(0, Math.min(2, budgetNow() - dUsed()));   /* what the setter did not spend rides on */
     var next = { r: D.r + 1, w: [theirs, mine], t: [], ty: [], e: Math.floor(Math.random() * entryCells().length), ph: 'set', p: -1, c: banked };
     var link = dLink(next);
@@ -1937,7 +2109,7 @@ function secText(n) {
       openSheet({
         icon: over ? (mine >= DUEL_WIN ? 'trophy' : 'burst') : (humanWon ? 'trophy' : 'laugh'),
         title: over ? (mine >= DUEL_WIN ? T('matchWin') : T('matchLose')) : (humanWon ? T('roundMine') : T('roundAi')),
-        text: fmt(T('scoreLineAi'), { a: mine, b: theirs }) + (claim.line ? '\n' + claim.line : ''),
+        text: fmt(T('scoreLineAi'), { a: mine, b: theirs }) + (claim.line ? '\n' + claim.line : '') + (gained > 0 ? '\n' + fmt(T('ptsGain'), { n: gained }) : ''),
         actions: acts
       });
       return;
@@ -1966,7 +2138,7 @@ function secText(n) {
     openSheet({
       icon: over ? (mine >= DUEL_WIN ? 'trophy' : 'burst') : (won ? 'trophy' : 'laugh'),
       title: over ? (mine >= DUEL_WIN ? T('matchWin') : T('matchLose')) : (won ? T('roundWinRunner') : T('roundWinSetter')),
-      text: fmt(T('scoreLine'), { a: mine, b: theirs }) + (over ? '' : '\n' + T('roundTurnSet')) + (claim.line ? '\n' + claim.line : ''),
+      text: fmt(T('scoreLine'), { a: mine, b: theirs }) + (over ? '' : '\n' + T('roundTurnSet')) + (claim.line ? '\n' + claim.line : '') + (gained > 0 ? '\n' + fmt(T('ptsGain'), { n: gained }) : ''),
       link: over ? (D.ai ? '' : freshLink) : link,
       actions: acts
     });
@@ -2205,7 +2377,7 @@ function secText(n) {
   function resetPlay(traps) {
     stopClock();
     P = {
-      traps: traps.slice(), spent: {}, pos: START, lives: LIVES, time: TIME,
+      traps: traps.slice(), spent: {}, pos: START, lives: soloLives(), time: soloTime(),
       started: false, running: false, locked: false, over: false,
       moves: [], falls: [], endAt: 0, timer: null, lastTickSec: 99, lateArmed: {}
     };
@@ -2226,7 +2398,7 @@ function secText(n) {
     var hintEl = q('#scr-play .foot .hint');
     if (hintEl) hintEl.textContent = (D && D.ph === 'run' && D.runner !== 'ai') ? T('doorHint') : T('playHint');
     playBoard.svg.classList.remove('moved');
-    paintTime(TIME);
+    paintTime(P.time);
     q('#timer-pill').classList.remove('warn');
     q('#progress').classList.remove('warn');
     DECLARE = { on: false, used: false };
@@ -2353,6 +2525,7 @@ function secText(n) {
   function resultSheet(kind) {
     if (D && D.ph === 'run') { duelEnd(kind === 'win'); return; }
     var falls = P.falls.length, left = Math.max(0, Math.ceil(P.time));
+    var gained = ptsAward('round', kind === 'win');
     var ico, title, text;
     if (kind === 'win') {
       ico = 'trophy'; title = T('winTitle');
@@ -2367,6 +2540,7 @@ function secText(n) {
     var acts = [{ label: T('yourTurn'), kind: 'primary', onClick: function () { closeSheet(); nav('#s&m=' + startMazeId() + '&l=' + LANG); } }];
     if (falls) acts.push({ label: T('sendFall'), kind: 'ghost', onClick: function () { closeSheet(); shareFall(P.falls[P.falls.length - 1]); } });
     acts.push({ label: T('retry'), kind: 'soft', onClick: function () { closeSheet(); resetPlay(P.traps); } });
+    if (gained > 0) text += '\n' + fmt(T('ptsGain'), { n: gained });
     openSheet({ icon: ico, title: title, text: text, actions: acts });
   }
   function shareFall(f) {
@@ -2444,6 +2618,8 @@ function secText(n) {
     closeSheet();
     stopClock();
     clearTimeout(R.timer);
+    ptsLoad();
+    paintPtsBadge();
     var r = parseHash();
     LANG = resolveLang(r.lang);
     try { localStorage.setItem('fakh.lang', LANG); } catch (e) {}
@@ -2454,6 +2630,7 @@ function secText(n) {
     if (r.mode === 'duel') { startDuel(r.duel); return; }
     if (r.mode === 'play') { resetPlay(r.traps); return; }
     if (r.mode === 'replay') { startReplay(r); return; }
+    if (r.mode === 'pts') { show('pts'); paintPts(); return; }
     if (r.mode === 'setup') { startSetup(r.traps); if (r.fresh) syncHashEntry(); return; }
     show('home');
   }
@@ -2506,6 +2683,8 @@ function secText(n) {
       if (!muted) sfx.pop();
     });
     q('#btn-help').addEventListener('click', function () { sfx.pop(); showIntro(); });
+    q('#btn-pts').addEventListener('click', function () { sfx.pop(); nav('#pts'); });
+    q('#btn-pts-back').addEventListener('click', function () { sfx.pop(); nav('#l=' + LANG); });
     q('#lang-chip').addEventListener('click', openLangSheet);
     q('#sheet').addEventListener('click', function (e) { if (e.target === q('#sheet')) closeSheet(); });
     var adPreview = new URLSearchParams((location.hash + '&' + location.search).replace(/^#/, ''));
@@ -2542,6 +2721,13 @@ function secText(n) {
       D.claim = saved;
       return out;
     },
+    pts: function () { return JSON.parse(JSON.stringify(PTS)); },
+    ptsSet: function (bal) { PTS.bal = bal | 0; ptsSave(); paintPtsBadge(); paintPts(); },
+    ptsAwardProbe: function (kind, won) { return ptsAward(kind, won); },
+    ptsToday: function (n) { PTS.today = n | 0; ptsSave(); },
+    ptsReset: function () { try { localStorage.removeItem(PTS_KEY); } catch (e) {} PTS = { v: 1, bal: 0, earned: 0, spent: 0, day: '', today: 0, lastDay: '', streak: 0, winRun: 0, own: {} }; ptsLoad(); paintPtsBadge(); paintPts(); },
+    costOf: function (i) { return costOf(i); },
+    budget: function () { return budgetNow(); },
     aiSetProbe: function (bank) {
       var save = D;
       D = { r: 2, w: [0, 0], t: [], ty: [], e: 0, ph: 'set', p: -1, ai: 1, aiBank: bank | 0, carry: 0, carryTheir: 0 };
