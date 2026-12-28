@@ -173,6 +173,89 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
 .shake{animation:shake .4s}
 @keyframes shake{0%,100%{transform:translate(0,0)}15%{transform:translate(-9px,5px)}30%{transform:translate(8px,-6px)}45%{transform:translate(-7px,-4px)}60%{transform:translate(6px,4px)}80%{transform:translate(-3px,2px)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
+
+/* ---------- v17: the board takes the room it is given ----------
+   The board keeps its 9x13 shape, so the only way to make it wider is to give the
+   column more height. Everything around it gets tighter instead of the page
+   scrolling: the board still has to fit the viewport on a short phone. */
+.screen{padding:calc(6px + env(safe-area-inset-top)) 12px calc(6px + env(safe-area-inset-bottom) + var(--ad-band))}
+/* the two corner buttons sit at the top, so the title starts below them */
+.brand{padding-top:max(3.5vh,46px)}
+.logo{font-size:clamp(32px,11vw,52px)}
+.tagline{margin:2px auto 0;max-width:none;font-size:14.5px;line-height:1.35}
+.hero{padding:4px 0;margin:0 -4px}
+.boardwrap{margin:0 -4px}
+.home-foot{gap:6px}
+.fine{font-size:12px}
+.btn{padding:14px 16px}
+.btn-sm{padding:11px 12px;font-size:15px}
+.head h1{margin:2px 0 2px}
+.sub{font-size:14px;line-height:1.4;margin:0}
+.progress{margin:6px 2px 0}
+.topbar{min-height:40px}
+.palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 0 6px;gap:6px}
+.palette .pal{padding:7px 6px;font-size:14px;border-radius:12px;justify-content:center;gap:4px}
+.hint{font-size:13px;line-height:1.38;min-height:0}
+.foot{gap:6px}
+.head h1{font-size:22px;margin:0 0 2px}
+.sub{font-size:13.5px;line-height:1.35;margin:0}
+.boardwrap{padding:6px 0 4px}
+.entries-hint{margin-bottom:0}
+.play-h1{font-size:24px;margin:4px 0 2px}
+/* short screens: same idea, everything around the board gets tighter so the
+   cells stay big enough to tap without the page ever scrolling. */
+@media (max-height:700px){
+  .screen{padding-top:calc(4px + env(safe-area-inset-top))}
+  .head h1{font-size:20px}
+  .sub{font-size:12.5px}
+  .hint{font-size:12px;line-height:1.3}
+  .foot{gap:4px}
+  .btn{padding:12px 14px;font-size:16.5px}
+  .btn-sm{padding:10px 12px;font-size:14.5px}
+  .topbar{min-height:34px}
+  .palette{padding:0 0 4px}
+  .boardwrap{padding:4px 0 2px}
+}
+/* landscape / short screens: board on one side, controls on the other, so the
+   board still gets a usable height instead of collapsing to a sliver. */
+@media (orientation:landscape) and (max-height:560px){
+  .screen{max-width:none}
+  #scr-home.on,#scr-setup.on,#scr-play.on{
+    display:grid;column-gap:14px;row-gap:6px;align-items:stretch;
+    grid-template-columns:minmax(0,1fr) minmax(0,0.95fr);
+  }
+  #scr-home.on{grid-template-rows:auto 1fr auto}
+  #scr-home .hero{grid-column:1;grid-row:1 / span 3;padding:0;min-height:0}
+  #scr-home .brand{grid-column:2;grid-row:1;padding-top:0;align-self:start}
+  #scr-home .home-foot{grid-column:2;grid-row:2;align-self:end}
+  /* the two corner buttons move into the text column so they never sit on the board */
+  #scr-home #btn-mute,#scr-home #btn-help{position:static!important;top:auto!important;inset-inline-start:auto!important;grid-column:2;grid-row:3;align-self:end;margin:0 0 2px}
+  #scr-home #btn-mute{justify-self:end}
+  #scr-home #btn-help{justify-self:start}
+  #scr-setup.on{grid-template-rows:auto auto 1fr}
+  #scr-setup .boardwrap{grid-column:1;grid-row:1 / span 3;padding:0}
+  #scr-setup .head{grid-column:2;grid-row:1}
+  #scr-setup .palette{grid-column:2;grid-row:2}
+  #scr-setup .foot{grid-column:2;grid-row:3;align-self:end}
+  #scr-play.on{grid-template-rows:auto auto auto 1fr}
+  #scr-play .boardwrap{grid-column:1;grid-row:1 / span 4;padding:0}
+  #scr-play .topbar{grid-column:2;grid-row:1}
+  #scr-play .progress{grid-column:2;grid-row:2}
+  #scr-play .head{grid-column:2;grid-row:3}
+  #scr-play .foot{grid-column:2;grid-row:4;align-self:end}
+  /* a landscape column is short: the controls side has to be compact enough to fit
+     above the reserved band without scrolling. */
+  #scr-setup .head h1{font-size:18px}
+  #scr-setup .sub{font-size:11.5px;line-height:1.25}
+  #scr-setup .hint{font-size:11.5px;line-height:1.25}
+  #scr-setup .palette button{font-size:12px;padding:6px 4px}
+  #scr-setup .btn-sm{padding:9px 10px;font-size:13.5px}
+  #scr-setup .row .btn{padding:11px 12px;font-size:15px}
+  #scr-play .head h1{font-size:18px}
+  #scr-play .sub{font-size:11.5px;line-height:1.25}
+  #scr-play .hint{font-size:11.5px;line-height:1.25}
+  #scr-play .btn-sm{padding:9px 10px;font-size:13.5px}
+}
 /* ---------- reserved ad slot ---------- */
 :root{--ad-band:56px}
 .ad-slot{
@@ -245,7 +328,7 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
     </div>
     <div class="progress" id="progress"><i id="progress-bar"></i></div>
     <div class="head">
-      <h1 style="font-size:24px;margin:10px 0 4px" data-t="playTitle">وصل للراية</h1>
+      <h1 class="play-h1" data-t="playTitle">وصل للراية</h1>
       <p class="sub" data-t="playSub">الفخاخ مخبية فالمتاهة.</p>
     </div>
     <div class="boardwrap"><svg id="svg-play"></svg></div>
@@ -300,9 +383,10 @@ svg.board.moved .pulse-ring{display:none}
 .count-pill{padding:5px 12px;font-size:15px;flex:0 0 auto}
 .topbar.start{justify-content:flex-start;gap:8px}
 .duel-pill{padding:5px 12px;font-size:13px;font-weight:800;color:#c8ff3d}
-.palette{display:flex;gap:8px;padding:0 4px 8px;justify-content:center;flex-wrap:wrap}
+.palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 0 6px}
+@media (max-width:359px){.palette{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .palette button{
-  display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:14px;cursor:pointer;
+  display:flex;align-items:center;gap:4px;padding:7px 6px;border-radius:12px;cursor:pointer;justify-content:center;
   background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);
   font-family:inherit;font-size:13px;font-weight:800;touch-action:manipulation;
 }
