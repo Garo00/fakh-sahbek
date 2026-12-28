@@ -194,7 +194,7 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
 .progress{margin:6px 2px 0}
 .topbar{min-height:40px}
 .palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 0 6px;gap:6px}
-.palette .pal{padding:7px 6px;font-size:14px;border-radius:12px;justify-content:center;gap:4px}
+.palette .pal{padding:6px 4px;font-size:13px;border-radius:12px}
 .hint{font-size:13px;line-height:1.38;min-height:0}
 .foot{gap:6px}
 .head h1{font-size:22px;margin:0 0 2px}
@@ -202,6 +202,12 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
 .boardwrap{padding:4px 0 2px}
 .entries-hint{margin-bottom:0}
 .play-h1{font-size:24px;margin:4px 0 2px}
+/* v19: the two board screens give up the reserved ad band, and the setter gives up
+   the entries line, so the board gets that height. The ad slot is hidden on those
+   screens; when an ad runs it belongs on the end sheet, not under the board. */
+#scr-setup.on,#scr-play.on{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+#setup-entries{display:none}
+#setup-hint[hidden]{display:none}
 /* the setup screen carries the palette and the two hint lines, so it is the screen
    that loses the most height to chrome. Trim it so its board gets the same width
    the run board gets. */
@@ -229,6 +235,7 @@ html[dir=ltr] .head h1{letter-spacing:-.4px}
    board still gets a usable height instead of collapsing to a sliver. */
 @media (orientation:landscape) and (max-height:560px){
   .screen{max-width:none}
+  #scr-setup.on,#scr-play.on{padding-top:0;padding-bottom:0}
   #scr-home.on,#scr-setup.on,#scr-play.on{
     display:grid;column-gap:14px;row-gap:6px;align-items:stretch;
     grid-template-columns:minmax(0,1fr) minmax(0,0.95fr);
@@ -395,10 +402,16 @@ svg.board.moved .pulse-ring{display:none}
 .palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0}
 @media (max-width:359px){.palette{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .palette button{
-  display:flex;align-items:center;gap:4px;padding:7px 6px;border-radius:12px;cursor:pointer;justify-content:center;
+  /* name on its own line, cost and count under it: the count badge can never land
+     on the label, at any width or with the label wrapped over two lines. */
+  display:grid;grid-template-columns:auto auto;grid-template-areas:"name name" "cost count";
+  align-items:center;justify-items:center;gap:1px 5px;padding:6px 4px;border-radius:12px;cursor:pointer;
   background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);
   font-family:inherit;font-size:13px;font-weight:800;touch-action:manipulation;
 }
+.palette .pal-n{grid-area:name;font-size:12.5px;line-height:1.15;text-align:center;min-width:0;overflow-wrap:break-word}
+.palette .pal-c{grid-area:cost}
+.palette .pal-x{grid-area:count;min-width:15px;text-align:center}
 .palette button.on{border-color:#c8ff3d;background:rgba(200,255,61,.12);color:#eaffb0}
 .palette .pal-c{background:#c8ff3d;color:#101018;border-radius:999px;padding:1px 7px;font-size:11px}
 .palette .pal-x{color:#8f8fa8;font-size:11px}
@@ -1673,7 +1686,12 @@ function secText(n) {
     if (D.carry > 0) budgetLine = fmt(T('carryHint'), { n: coinsText(D.carry) }) + '\n' + budgetLine;
     else if (D.carry < 0) budgetLine = ((-D.carry === 1) ? fmt(T('carryOwe'), { n: budgetNow() })
       : fmt(T('carryOweMany'), { owed: coinsText(-D.carry), n: budgetNow() })) + '\n' + budgetLine;
-    q('#setup-hint').textContent = D.sent ? T('waitingHint') : budgetLine;
+    /* the coin pill already shows the count, so the budget line only takes up room
+       when it says something the pill does not: a bank, a debt, or a challenge
+       already sent. That is the space the board needs. */
+    var hintText = D.sent ? T('waitingHint') : ((D.carry || 0) !== 0 ? budgetLine : '');
+    q('#setup-hint').textContent = hintText;
+    q('#setup-hint').hidden = !hintText;
     var btn = q('#btn-share');
     btn.disabled = false;
     btn.textContent = D.sent ? T('sendAgain') : T('send');
